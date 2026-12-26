@@ -103,17 +103,18 @@ void main(){
   function draw(l, now) {
     const m = l.m; if (!m?.U || !l.w || m.cv.parentNode !== l.el) return; const g = m.g, U = m.U, W = Math.round(l.w * q), H = Math.round(l.h * q); if (m.cv.width !== W || m.cv.height !== H) { m.cv.width = W; m.cv.height = H; g.viewport(0, 0, W, H); }
     if (l.see < l.h) { g.enable(g.SCISSOR_TEST); g.scissor(0, Math.max(0, Math.floor((l.h - l.see) * q) - 2), W, H); } else g.disable(g.SCISSOR_TEST);      // only the part of a closed panel that shows
-    g.uniform2f(U.uR, W, H); g.uniform2f(U.uB, l.w, l.h); g.uniform1f(U.uQ, q); g.uniform1f(U.uT, RM ? 21 : now / 1000 % 4000 + 6); g.uniform1f(U.uV, Math.min(vh, 900)); g.uniform1f(U.uS, ART[m.id][0]); g.uniform4fv(U.uMo, l.mo); g.uniform4fv(U.uTi, l.ti); g.drawArrays(g.TRIANGLES, 0, 3); l.at = now;
+    g.uniform2f(U.uR, W, H); g.uniform2f(U.uB, l.w, l.h); g.uniform1f(U.uQ, q); g.uniform1f(U.uT, RM ? 21 : now / 1000 % 4000 + 6); g.uniform1f(U.uV, Math.min(vh, 900)); g.uniform1f(U.uS, ART[m.id][0]); g.uniform4f(U.uMo, l.mo[0], l.mo[1], l.mo[2], l.page ? l.mo[3] * clamp(1 - scrollY / (vh * .22)) : l.mo[3]);      // the moon leaves before the text reaches it
+    g.uniform4fv(U.uTi, l.ti); g.drawArrays(g.TRIANGLES, 0, 3); l.at = now;
   }
   // l: { el, id, title, tall }. tall: the canvas keeps this height while the panel opens and closes, so nothing is measured or redrawn at another size on the way
   function fit(l) {
     l.w = l.el.clientWidth; l.see = l.el.clientHeight; l.h = l.tall ? Math.max(l.tall(), l.see) : l.see; if (l.m) l.m.cv.style.height = l.h + 'px';
-    let x = 0, y = 0, e = l.title; if (e) { const r = document.createRange(); r.selectNodeContents(e); const a = l.el.getBoundingClientRect(), b = r.getBoundingClientRect(), k = l.el.offsetWidth / a.width || 1; x = (b.left - a.left) * k; y = (b.top - a.top) * k; l.ti = [x, y, b.width * k, b.height * k]; } else l.ti = [0, 0, 0, 0];
-    const pic = l.el.querySelector('.shot'), fire = pic ? Math.min(l.h, l.see === l.h || !l.tall ? pic.offsetTop + pic.offsetHeight * .35 : l.h * .5) : l.h;      // the fire burns just behind the picture's upper edge
-    const R = Math.min(vh * .06, l.w * .075); l.mo = l.id === 'emberhold' ? [l.w * .5, fire, 0, 0] : l.id === 'titanic' ? [Math.min(x + l.ti[2] + R + 28, l.w - R - 12), y + l.ti[3] / 2, R, .9] : [0, 0, 0, 0]; draw(l, performance.now());
+    if (l.page) l.h = l.see = l.el.offsetHeight; let x = 0, y = 0, e = l.title; if (e) { const r = document.createRange(); r.selectNodeContents(e); const a = l.el.getBoundingClientRect(), b = r.getBoundingClientRect(), k = l.el.offsetWidth / a.width || 1, down = l.page ? scrollY : 0; x = (b.left - a.left) * k; y = (b.top - a.top) * k + down; l.ti = [x, y, b.width * k, b.height * k]; } else l.ti = [0, 0, 0, 0];
+    const pic = l.el.querySelector('.shot'), fire = pic ? Math.min(l.h, l.see === l.h || !l.tall ? pic.offsetTop + pic.offsetHeight * .35 : l.h * .5) : l.h * .94;      // the fire burns just behind the picture's upper edge
+    const R = Math.min(vh * .06, l.w * .075); l.mo = l.id === 'emberhold' ? [l.w * .5, fire, 0, 0] : l.id === 'titanic' ? l.page ? [l.w * .76, Math.max(90 + R, y - R - 26), R, .9] : [Math.min(x + l.ti[2] + R + 28, l.w - R - 12), y + l.ti[3] / 2, R, .9] : [0, 0, 0, 0]; draw(l, performance.now());
   }
   // a card that lies fully under the next one rests. Looked up four times a second, never on every frame
-  const under = () => list.forEach((l, i) => { const n = list[i + 1]; l.under = false; if (!l.on || !n?.on || l.tall) return; const a = l.el.getBoundingClientRect(), b = n.el.getBoundingClientRect(); l.under = Math.abs(b.top - a.top) < 26; });
+  const under = () => list.forEach((l, i) => { const n = list[i + 1]; l.under = false; if (!l.on || !n?.on || l.tall || l.page) return; const a = l.el.getBoundingClientRect(), b = n.el.getBoundingClientRect(); l.under = Math.abs(b.top - a.top) < 26; });
   function tick(now) {
     raf = 0; const d = now - last; last = now; if (d > 26 && d < 200) { if (++slow > 40 && q > .5) { slow = 0; q *= .8; } } else if (slow > 0) slow -= .5;
     if (now - looked > 250) { looked = now; under(); } for (const l of list) if (l.on && !l.under && now - l.at > 30) draw(l, now); kick();

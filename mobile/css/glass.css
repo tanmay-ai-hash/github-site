@@ -12,6 +12,7 @@
 #sky i:nth-child(1){left:-45vw;top:-58vw;background:radial-gradient(closest-side,rgb(var(--g1,30 66 176)/.62),rgb(var(--g1,30 66 176)/.24) 52%,transparent)}
 #sky i:nth-child(2){right:-110vw;top:52svh;background:radial-gradient(closest-side,rgb(var(--g2,38 84 214)/.42),transparent)}
 #sky i:nth-child(3){left:-120vw;top:96svh;background:radial-gradient(closest-side,color-mix(in srgb,var(--hue) 34%,transparent),transparent);opacity:.6}
+#pgbg{position:absolute;left:0;top:0;width:100%;height:100lvh}#pgbg:empty{display:none}
 #sky b{position:absolute;inset:0;opacity:.5;background:radial-gradient(rgb(150 185 255/.16) .7px,transparent 1.100px) 0 0/6px 6px}
 [data-at=devfolio]{--g1:140 26 62;--g2:86 38 190}[data-at=ecobit]{--g1:16 100 62;--g2:10 92 108}[data-at=emberhold]{--g1:32 44 96;--g2:168 74 14}[data-at=emberhold] #sky i:nth-child(1){opacity:.55}[data-at=titanic]{--g1:10 92 128;--g2:26 66 170}
 /* surfaces. .glass = painted glass for anything tall or in a list; .glass-b is nearly solid, for panels. No live blur anywhere: it is what made real phones lag */
@@ -65,3 +66,4 @@ body[data-at=home]{--bg:#0a0f33;--dim:#cdd6e6;--g1:44 98 255;--g2:122 58 246}
 #menu a{display:block;padding:20px 4px;font-size:clamp(3rem,15vw,4.75rem);font-weight:500;line-height:1.05;letter-spacing:-.055em}#menu a+a{border-top:1px solid var(--line)}#menu a span{display:inline-block;transition:transform .2s var(--out)}#menu a:active span{transform:translateX(8px)}#menu [aria-current]{color:#8fb4ff}
 @media (prefers-reduced-motion:no-preference){#menu a span{opacity:0;filter:blur(12px);transform:translateY(16px);transition:opacity .5s var(--out),filter .5s var(--out),transform .6s var(--out);transition-delay:calc(var(--i)*70ms)}#menu.open a span{opacity:1;filter:none;transform:none}}
 @media (prefers-reduced-transparency:reduce){#menu{background:#0a0f28}}
+:is([data-at=devfolio],[data-at=ecobit],[data-at=emberhold],[data-at=titanic]){--dim:#c6d0e0}   /* small text stays readable over the moving pictures */

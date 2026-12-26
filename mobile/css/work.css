@@ -15,8 +15,7 @@
 .wk-all{padding:calc(68px + env(safe-area-inset-top)) var(--pad) 0}.wk-all h1{margin-bottom:14px}
 .wk-list{margin-top:14px}.wk-list li{border-bottom:1px solid var(--line)}.wk-list a{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:84px;padding:14px 0}.wk-list span{color:var(--fg-2)}.wk-list b{display:block;font-size:1.5rem;line-height:1.2;letter-spacing:-.035em;color:var(--fg)}.wk-list .ic{width:26px;height:26px;color:var(--hue);transition:transform .2s}.wk-list a:active .ic{transform:translateX(6px)}
 /* 4 the top of a project page. The name runs the full width: --w is how wide it is, in its own font size */
-.wk-top{position:relative;padding:calc(28svh + env(safe-area-inset-top)) var(--pad) 32px}.wk-top>[data-scene]{position:absolute;inset:0 0 auto;height:calc(31svh + env(safe-area-inset-top))}.wk-in{position:relative;z-index:1;container-type:inline-size;pointer-events:none}
-.wk-top::after{content:'';position:absolute;inset:0 0 auto;height:calc(100px + env(safe-area-inset-top));background:linear-gradient(rgb(7 11 20/.9) 45%,transparent);pointer-events:none}   /* keeps the back link readable over the dots */
+.wk-top{position:relative;padding:calc(26svh + env(safe-area-inset-top)) var(--pad) 32px}.wk-in{position:relative;z-index:1;container-type:inline-size;pointer-events:none}
 .wk-type{display:flex;flex-wrap:wrap;gap:2px 12px;font-size:1.125rem;font-weight:500;color:var(--hue)}.wk-type span{color:var(--fg-2);font-weight:400}
 .wk-name{margin:10px 0 18px -.03em;font-size:calc(100cqw/var(--w,4.500));line-height:1;letter-spacing:-.06em;white-space:nowrap}.wk-name span{display:inline-block}
 .wk-n-devfolio{--w:3.760}.wk-n-ecobit{--w:2.820}.wk-n-emberhold{--w:4.700}.wk-n-titanic{--w:2.880}

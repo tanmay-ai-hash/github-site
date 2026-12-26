@@ -52,7 +52,7 @@ function wkFilmOn(b, p) {
   b.onclick = () => { if (v.paused) { mine = false; v.play().catch(() => {}); } else { mine = true; v.pause(); } };
   new IntersectionObserver(a => { if (a.at(-1).intersectionRatio >= .4) { if (!mine && !RM) v.play().catch(() => {}); } else if (!v.paused) v.pause(); }, { threshold: [0, .4] }).observe(b);
 }
-const wkTop = p => `<header class="wk-top"><div data-scene="${p.id}"></div><div class="wk-in"><p class="wk-type rise">${esc(p.type)}<span>${esc(p.tag)}</span></p><h1 class="wk-name wk-n-${p.id}"><span>${esc(p.name)}</span></h1><p class="lead rise" style="--i:2">${md(p.lead)}</p></div></header>
+const wkTop = p => `<header class="wk-top"><div class="wk-in"><p class="wk-type rise">${esc(p.type)}<span>${esc(p.tag)}</span></p><h1 class="wk-name wk-n-${p.id}"><span>${esc(p.name)}</span></h1><p class="lead rise" style="--i:2">${md(p.lead)}</p></div></header>
   <section class="wk-hero">${p.film ? wkFilm(p) + `<p class="wk-cap">${esc(p.film[2])}</p>` : wkPic(p, 0, { eager: true, attrs: `data-shot="${p.id}"` }) + '<p class="wk-cap">Tap a picture to enlarge it</p>'}</section>`;
 // ten seconds: who, why, how much. A row that only repeats a number below is left out
 const wkRead = p => { const g = p.glance || p.numbers; return `<section class="sec wk-read"><dl>${p.meta.filter(([, v]) => !g.some(n => v.startsWith(n[0]))).map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>
@@ -60,7 +60,9 @@ const wkRead = p => { const g = p.glance || p.numbers; return `<section class="s
 const wkInside = p => `<section class="sec"><h2>What’s inside</h2><div class="fold wk-fold">${p.features.map(([t, d], i) => `<details${i ? '' : ' open'}><summary>${esc(t)}${icon('plus')}</summary><p>${esc(d)}</p></details>`).join('')}</div></section>`;
 const wkStrip = (p, set) => `<section class="sec"><h2>${p.film ? 'More screens' : 'The screens'}</h2><ul class="strip wk-strip">${set.map(i => `<li>${wkPic(p, i, { sizes: '82vw' })}<p>${esc(p.gallery[i][1])}</p></li>`).join('')}</ul></section>`;
 const wkNext = p => { const n = S.projects[(S.projects.indexOf(p) + 1) % S.projects.length]; return `<section class="sec">${p.note ? `<p class="wk-note">${esc(p.note)}</p>` : ''}<h2 class="wk-nh">Next project</h2>${wkCard(n)}</section>`; };
-const wkNextOn = r => { const el = $('.wk-card.art', r); if (el) Cards.put([{ el, id: el.hash.slice(1), title: $('.wk-c1', el) }]); };
+// the project's own moving picture stands behind the whole page: full strength at the top, quieter once you read on. The next project's card gets its own
+const wkBack = (r, p) => { const bg = $('#pgbg'), el = $('.wk-card.art', r); Cards.put([{ el: bg, id: p.id, page: true, title: $('.wk-in', r) }, { el, id: el.hash.slice(1), title: $('.wk-c1', el) }]);
+  fx($('.wk-top', r), (_, y, f) => bg.style.opacity = lerp(1, .42, clamp(-y / (f.h * .7))).toFixed(3)); };
 
 /* 5 how it is put together: a chain read from top to bottom. The numbers are drawn: one tick, one check each */
 const WK_G = {   // small drawings, 84 by 84, the same ones as on the desktop site
@@ -129,5 +131,5 @@ const wkRest = p => p.rest || (p.id === 'titanic' ? [1, 2, 3, 4, 5] : []);   // 
 S.projects.forEach(p => PAGE[p.id] = {
   title: p.name,
   html: () => `${wkTop(p)}${wkRead(p)}${WK_M[p.id] ? WK_M[p.id][0](p) : WX[p.id].html(p)}${p.map ? wkMap(p) : ''}${wkInside(p)}${wkRest(p).length ? wkStrip(p, wkRest(p)) : ''}${wkNext(p)}`,
-  mount(r) { wkLast = p.id; if (p.film) wkFilmOn($('.wk-film', r), p); if (WK_M[p.id]) WK_M[p.id][1](r); else WX[p.id].mount(r, p); if (p.map) wkMapOn(r); wkNextOn(r); },
+  mount(r) { wkLast = p.id; if (p.film) wkFilmOn($('.wk-film', r), p); if (WK_M[p.id]) WK_M[p.id][1](r); else WX[p.id].mount(r, p); if (p.map) wkMapOn(r); wkBack(r, p); },
 });
