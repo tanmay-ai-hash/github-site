@@ -76,7 +76,9 @@
 .rc-list a{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:112px;padding:18px 0}.rc-list li+li{border-top:1px solid var(--line)}
 .rc-n{min-width:0}.rc-n strong{display:block;font-size:clamp(1.875rem,9.2vw,2.75rem);font-weight:500;line-height:1.04;letter-spacing:-.055em;transition:color .3s}.rc-n span{display:block;margin-top:6px;line-height:1.3;color:var(--fg-2)}
 .rc-list .shot{flex:none;width:32%;border-radius:14px;box-shadow:0 0 0 1px rgb(255 255 255/.12),0 10px 34px -8px color-mix(in srgb,var(--hue) 55%,transparent);transition:transform .4s var(--out)}.rc-list a:active strong{color:var(--hue)}.rc-list a:active .shot{transform:scale(.96)}
-.rc-end{padding-top:128px;text-align:center}.rc-end h2{font-size:clamp(3.25rem,17vw,5.5rem);line-height:1;letter-spacing:-.06em}.rc-end div{margin-top:28px}.rc-end .btn{min-width:200px}
+.rc-end{padding-top:128px;text-align:center}.rc-end h2{font-size:clamp(3.25rem,17vw,5.5rem);line-height:1;letter-spacing:-.06em}.rc-end div{margin-top:28px}
+/* skills: four groups in plain rows, the words themselves large enough to scan */
+.rc-sk dl>div{padding:20px 0}.rc-sk dl>div+div{border-top:1px solid var(--line)}.rc-sk dt{color:var(--dim)}.rc-sk dd{margin-top:6px;font-size:1.375rem;font-weight:500;line-height:1.3;letter-spacing:-.032em;text-wrap:pretty}
 /* arrive once, out of a blur */
 @media (prefers-reduced-motion:no-preference){.rc-in{animation:rcIn .7s calc(.05s + var(--i)*70ms) var(--out) both}@keyframes rcIn{from{opacity:0;transform:translateY(12px);filter:blur(10px)}}}
 /* the night behind it: two slow pools of light */
