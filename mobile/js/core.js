@@ -57,7 +57,7 @@ let view = null; const spots = {};
 const parse = () => { const id = decodeURIComponent(location.hash.slice(1)); return PAGE[id] ? { v: id } : { v: 'home', at: id && id !== 'top' && id !== 'home' ? id : '' }; };
 function draw(v) {
   FX = []; view = v; const pg = PAGE[v]; app.innerHTML = `<div class="page pg-${v}" style="--hue:${HUE[v] || HUE.home}">${pg.html()}</div>`; document.body.style.setProperty('--hue', HUE[v] || HUE.home); document.body.dataset.at = v; document.title = v === 'home' ? P.name + ' · Portfolio' : pg.title + ' · ' + P.name;
-  const sc = $('[data-scene]', app); Scene.put(sc); pg.mount?.(app.firstElementChild);
+  const sc = $('[data-scene]', app); Scene.put(sc); Cards.put([]); pg.mount?.(app.firstElementChild);
   $$('.rise,.count', app).forEach(e => { if (e.classList.contains('count')) e._in = () => count(e); seen.observe(e); }); $$('.live', app).forEach(e => live.observe(e)); measure();
 }
 // kind: 'in' (deeper), 'back' or 'tab'. from = the tapped picture, which grows into the next page's picture

@@ -24,14 +24,23 @@ function wkDeck(deck, tabs, at = 0) {
 }
 
 /* 3 Projects */
-let wkLast = '';   // the project last opened, so going back finds its card in front
-const wkCard = (p, art) => `<a class="wk-card${art ? ' art' : ''}" href="#${p.id}" style="--hue:${HUE[p.id]}">${art ? '<canvas aria-hidden="true"></canvas><span class="wk-gap" aria-hidden="true"></span>' : ''}<span class="shot" data-shot="${p.id}">${img(p.gallery[0], { sizes: '84vw', eager: true })}</span>
-  <span class="wk-c1" data-drift="26"><b>${esc(p.name)}</b><span>${esc(p.kind)}</span></span><span class="wk-c2"><span data-drift="70"><b>${p.mark[0]}</b>${esc(p.mark[1])}</span>${icon('arrow')}</span></a>`;
+let wkLast = '';   // the project last opened, so going back finds its panel open
+// one project as a card: used for "Next project"
+const wkCard = p => `<a class="wk-card art" href="#${p.id}" style="--hue:${HUE[p.id]}"><span class="wk-c1"><b>${esc(p.name)}</b><span>${esc(p.kind)}</span></span><span class="wk-gap" aria-hidden="true"></span><span class="shot" data-shot="${p.id}">${img(p.gallery[0], { sizes: '88vw' })}</span>
+  <span class="wk-c2"><span><b>${p.mark[0]}</b>${esc(p.mark[1])}</span>${icon('arrow')}</span></a>`;
+// Projects: four panels on one screen, each on its own moving picture. Tap one and it opens, the others fold to their names
+const wkPanel = (p, open) => `<li class="wp${open ? ' open' : ''}" data-p="${p.id}" style="--hue:${HUE[p.id]}"><h2><button type="button" class="wp-h" aria-expanded="${open}" aria-controls="wp-${p.id}"><span class="wp-n"><b>${esc(p.name)}</b><span>${esc(p.kind)}</span></span><i class="wp-x" aria-hidden="true"></i></button></h2>
+  <div class="wp-b" id="wp-${p.id}"><div><a href="#${p.id}" aria-label="Open ${esc(p.name)}"${open ? '' : ' tabindex="-1"'}><span class="shot" data-shot="${p.id}">${img(p.gallery[0], { sizes: '88vw', eager: true })}</span>
+    <span class="wp-f"><span class="wp-k"><b>${p.mark[0]}</b>${esc(p.mark[1])}</span><span class="btn hued has"><span>Open</span><i class="bd" aria-hidden="true">${icon('arrow')}</i><i class="bf" aria-hidden="true"></i></span></span></a></div></div></li>`;
 PAGE.projects = {
   title: 'Projects',
-  html: () => `<section class="wk-all"><h1>Projects</h1><ul class="wk-deck wk-main">${S.projects.map(p => `<li>${wkCard(p, true)}</li>`).join('')}</ul>${wkTabs(S.projects.map(p => p.name), 'Show a project')}</section>
-    <section class="sec"><h2>Quick list</h2><ul class="wk-list">${S.projects.map((p, i) => `<li class="rise" style="--i:${i};--hue:${HUE[p.id]}"><a href="#${p.id}"><span><b>${esc(p.name)}</b>${esc(p.kind)}</span>${icon('arrow')}</a></li>`).join('')}</ul></section>`,
-  mount(r) { Scene.cards(S.projects.map(p => { const el = $(`.wk-card[href="#${p.id}"]`, r); return { el, id: p.id, gap: $('.wk-gap', el) }; })); wkDeck($('.wk-deck', r), $('.wk-tabs', r), Math.max(0, S.projects.findIndex(p => p.id === wkLast))); },
+  html: () => { const at = Math.max(0, S.projects.findIndex(p => p.id === wkLast)); return `<section class="wk-all"><h1>Projects</h1><ul class="wp-all">${S.projects.map((p, i) => wkPanel(p, i === at)).join('')}</ul></section>`; },
+  mount(r) {
+    const li = $$('.wp', r); Cards.put(li.map(el => ({ el, id: el.dataset.p, title: $('.wp-n', el), tall: () => $('.wp-h', el).offsetHeight + $('.wp-b>div', el).scrollHeight })));
+    li.forEach(el => $('.wp-h', el).onclick = () => { if (el.classList.contains('open')) return $('a', el).click();      // open already: the name leads to the project
+      li.forEach(o => { const on = o === el; o.classList.toggle('open', on); $('.wp-h', o).setAttribute('aria-expanded', on); $('a', o).tabIndex = on ? 0 : -1; });
+      setTimeout(() => { if (el.isConnected && el.classList.contains('open')) el.scrollIntoView({ block: 'nearest', behavior: RM ? 'auto' : 'smooth' }); }, RM ? 0 : 420); });
+  },
 };
 
 /* 4 shared parts of a project page */
@@ -51,6 +60,7 @@ const wkRead = p => { const g = p.glance || p.numbers; return `<section class="s
 const wkInside = p => `<section class="sec"><h2>What’s inside</h2><div class="fold wk-fold">${p.features.map(([t, d], i) => `<details${i ? '' : ' open'}><summary>${esc(t)}${icon('plus')}</summary><p>${esc(d)}</p></details>`).join('')}</div></section>`;
 const wkStrip = (p, set) => `<section class="sec"><h2>${p.film ? 'More screens' : 'The screens'}</h2><ul class="strip wk-strip">${set.map(i => `<li>${wkPic(p, i, { sizes: '82vw' })}<p>${esc(p.gallery[i][1])}</p></li>`).join('')}</ul></section>`;
 const wkNext = p => { const n = S.projects[(S.projects.indexOf(p) + 1) % S.projects.length]; return `<section class="sec">${p.note ? `<p class="wk-note">${esc(p.note)}</p>` : ''}<h2 class="wk-nh">Next project</h2>${wkCard(n)}</section>`; };
+const wkNextOn = r => { const el = $('.wk-card.art', r); if (el) Cards.put([{ el, id: el.hash.slice(1), title: $('.wk-c1', el) }]); };
 
 /* 5 how it is put together: a chain read from top to bottom. The numbers are drawn: one tick, one check each */
 const WK_G = {   // small drawings, 84 by 84, the same ones as on the desktop site
@@ -119,5 +129,5 @@ const wkRest = p => p.rest || (p.id === 'titanic' ? [1, 2, 3, 4, 5] : []);   // 
 S.projects.forEach(p => PAGE[p.id] = {
   title: p.name,
   html: () => `${wkTop(p)}${wkRead(p)}${WK_M[p.id] ? WK_M[p.id][0](p) : WX[p.id].html(p)}${p.map ? wkMap(p) : ''}${wkInside(p)}${wkRest(p).length ? wkStrip(p, wkRest(p)) : ''}${wkNext(p)}`,
-  mount(r) { wkLast = p.id; if (p.film) wkFilmOn($('.wk-film', r), p); if (WK_M[p.id]) WK_M[p.id][1](r); else WX[p.id].mount(r, p); if (p.map) wkMapOn(r); },
+  mount(r) { wkLast = p.id; if (p.film) wkFilmOn($('.wk-film', r), p); if (WK_M[p.id]) WK_M[p.id][1](r); else WX[p.id].mount(r, p); if (p.map) wkMapOn(r); wkNextOn(r); },
 });

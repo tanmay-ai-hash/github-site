@@ -94,7 +94,7 @@ void main(){float k=1.-pow(1.-clamp(go*1.3-a.w*.3,0.,1.),3.),an=a.x+t*(.055+.03*
 })();
 
 /* 2 the page */
-const hmCard = (p, i) => `<li class="hm-w" style="--n:${i};--hue:${HUE[p.id]}"><a class="hm-c hm-${p.id}" href="#${p.id}" data-card><canvas aria-hidden="true"></canvas>
+const hmCard = (p, i) => `<li class="hm-w" style="--n:${i};--hue:${HUE[p.id]}"><a class="hm-c hm-${p.id}" href="#${p.id}" data-card>
   <span class="hm-top"><span class="tag">${esc(p.type)}</span><span>${esc(p.tag)}</span></span>
   <strong>${esc(p.name)}</strong><span class="hm-k">${esc(p.kind)}</span><span class="hm-gap" aria-hidden="true"></span>
   <span class="shot" data-shot="${p.id}">${img(p.gallery[0], { sizes: '88vw' })}</span>
@@ -122,7 +122,7 @@ PAGE.home = {
   <p class="sub hm-c0"><span>© ${new Date().getFullYear()} ${esc(P.name)}</span><button type="button" data-top>Back to top</button></p></section>`,
   mount(r) {
     Liquid.put($('.hm-in', r), $('h1', r)); $$('.hm-h', r).forEach(e => seen.observe(e));
-    Scene.cards(S.projects.map(p => { const el = $('.hm-' + p.id, r); return { el, id: p.id, gap: $('.hm-gap', el) }; }));
+    Cards.put(S.projects.map(p => { const el = $('.hm-' + p.id, r); return { el, id: p.id, title: $('strong', el) }; }));
     // the words light up line by line while they pass the middle of the screen
     const w = $$('.hm-say span', r); fx($('.hm-say', r), (p, y, f) => { const k = clamp((vh * .80 - y) / (f.h * .80)), n = RM ? w.length : Math.round(k * w.length); w.forEach((e, i) => e.classList.toggle('lit', i < n)); });
     // each project card waits at the top while the next one slides over it and pushes it back

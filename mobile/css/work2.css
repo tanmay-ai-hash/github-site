@@ -56,7 +56,5 @@
 .hm-ecobit,.wk-card[href="#ecobit"],[data-scene=ecobit]{--l0:#06120f;--l1:#0b5a70;--l2:#17703a}
 .hm-emberhold,.wk-card[href="#emberhold"],[data-scene=emberhold]{--l0:#090c18;--l1:#7d340d;--l2:#17408a}
 .hm-titanic,.wk-card[href="#titanic"],[data-scene=titanic]{--l0:#07111d;--l1:#0f5f84;--l2:#1b3f9c}
-.hm-c.dust,.wk-card.dust{background:radial-gradient(95% 62% at 4% 22%,var(--l1),transparent),radial-gradient(100% 62% at 100% 66%,var(--l2),transparent),var(--l0)}
-/* a card at the side gets darker through a plain dark layer: see-through cards and clipped corners cost a phone an extra picture per frame */
-.wk-card.art{overflow:visible}.wk-card.art::after{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;will-change:opacity;background:#05080f;opacity:var(--dk,0)}
+.hm-c{background:#0a0b14}
 [data-scene].dust{background:radial-gradient(70% 78% at 6% 18%,color-mix(in srgb,var(--l1) 85%,transparent),transparent),radial-gradient(70% 78% at 96% 18%,color-mix(in srgb,var(--l2) 85%,transparent),transparent)}
