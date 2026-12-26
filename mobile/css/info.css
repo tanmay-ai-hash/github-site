@@ -67,7 +67,6 @@
 .nf-list>li+li{border-top:1px solid var(--line)}.nf-list>li:not(:has(a)),.nf-list a{display:block;position:relative;padding:20px 0}.nf-list a{padding-right:44px}
 .nf-list b{display:block;font-size:1.375rem;font-weight:500;line-height:1.2;letter-spacing:-.035em}.nf-list span{display:block;margin-top:4px;color:var(--fg-2)}
 .nf-list .ic{position:absolute;right:4px;top:50%;margin-top:-11px;color:var(--hue);transition:transform .3s var(--out)}.nf-list a:active .ic{transform:translateX(5px)}
-.pg-resume .nf-sheet{padding-bottom:24px}
 
 /* 5 Recruiter view */
 .nf-top{padding-top:calc(96px + env(safe-area-inset-top))}

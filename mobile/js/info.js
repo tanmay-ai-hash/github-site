@@ -61,17 +61,10 @@ PAGE.learning = { title: 'Learning', html: () => `
   <section class="sec">${nfH('Also learned')}<ul class="nf-also">${S.learning.also.map(m => `<li class="rise">${nfNote(m)}</li>`).join('')}</ul></section>
   ${nfEnd('learning')}`, mount(r) { railOn($('.rail', r)); } };
 
-/* 4 Résumé and Recruiter view: short lists, nothing to unfold. The PDF has the full version */
+/* 4 Recruiter view: short lists, nothing to unfold. The PDF has the full version */
 const nfList = a => `<ul class="nf-list">${a.map(([t, sub, href, more = '']) => { const h = `<b>${esc(t)}</b><span>${esc(sub)}</span>`; return `<li class="rise">${href ? `<a href="${href}" ${more}>${h}${icon(more ? 'ext' : 'arrow')}</a>` : h}</li>`; }).join('')}</ul>`;
 const nfSec = (t, h) => `<section class="sec nf-s">${nfH(t)}${h}</section>`;
 const nfJobs = () => nfList(S.experience.map(x => { const t = S.timeline.find(t => t.dates === x.dates) || x; return [t.title, `${t.word || x.org}, ${x.dates}`]; }));
-PAGE.resume = { title: 'Résumé', html: () => { const E = S.education, c = S.learning.months.find(m => m[4] === 'credly'); return `
-  <section class="nf-lead"><div class="nf-sheet glass-b rise"><h1>${nfName()}</h1><p class="lead">${esc(P.role)}<br>${esc(P.location)}</p>
-    <div class="nf-bt">${btn('main', 'Download PDF', nfPdf, 'down')}</div></div></section>
-  ${nfSec('Experience', nfJobs())}
-  ${nfSec('Projects', nfList(S.projects.filter(p => p.resume).map(p => [p.name, p.kind, '#' + p.id])))}
-  ${nfSec('Skills', `<dl class="hm-sl">${HMS.map(([g, a]) => `<div class="rise"><dt>${esc(g)}</dt><dd>${a.map(esc).join(', ')}</dd></div>`).join('')}</dl>`)}
-  ${nfSec('Education', nfList([[E.school, `B.E. Computer Science, ${E.dates.replace(/ \(.*/, '')}`], ...(c ? [[c[1], c[2], C.credly, out]] : [])]))}`; }, mount() {} };
 PAGE.recruiter = { title: 'Recruiter view', html: () => `
   <section class="sec nf-top nf-rec"><h1 class="rise nf-b">${nfName()}</h1><p class="lead rise" style="--i:2">${esc(S.hero.short[0])}</p>
     <div class="two rise" style="--i:3">${btn('main', 'Email', 'data-contact', 'mail')}${btn('soft', 'Résumé', nfPdf + ' aria-label="Résumé, download PDF"', 'down')}</div>

@@ -111,7 +111,7 @@ void main(){
     l.w = l.el.clientWidth; l.see = l.el.clientHeight; l.h = l.tall ? Math.max(l.tall(), l.see) : l.see; if (l.m) l.m.cv.style.height = l.h + 'px';
     if (l.page) l.h = l.see = l.el.offsetHeight; let x = 0, y = 0, e = l.title; if (e) { const r = document.createRange(); r.selectNodeContents(e); const a = l.el.getBoundingClientRect(), b = r.getBoundingClientRect(), k = l.el.offsetWidth / a.width || 1, down = l.page ? scrollY : 0; x = (b.left - a.left) * k; y = (b.top - a.top) * k + down; l.ti = [x, y, b.width * k, b.height * k]; } else l.ti = [0, 0, 0, 0];
     const pic = l.el.querySelector('.shot'), fire = pic ? Math.min(l.h, l.see === l.h || !l.tall ? pic.offsetTop + pic.offsetHeight * .35 : l.h * .5) : l.h * .94;      // the fire burns just behind the picture's upper edge
-    const R = Math.min(vh * .06, l.w * .075); l.mo = l.id === 'emberhold' ? [l.w * .5, fire, 0, 0] : l.id === 'titanic' ? l.page ? [l.w * .76, Math.max(90 + R, y - R - 26), R, .9] : [Math.min(x + l.ti[2] + R + 28, l.w - R - 12), y + l.ti[3] / 2, R, .9] : [0, 0, 0, 0]; draw(l, performance.now());
+    const R = Math.min(vh * .06, l.w * .075); l.mo = l.id === 'emberhold' ? [l.w * .5, fire, 0, 0] : l.id === 'titanic' ? l.page ? [l.w - 20 - R * .5, e.offsetTop + 13, R * .5, .9] : [Math.min(x + l.ti[2] + R + 28, l.w - R - 12), y + l.ti[3] / 2, R, .9] : [0, 0, 0, 0]; draw(l, performance.now());
   }
   // a card that lies fully under the next one rests. Looked up four times a second, never on every frame
   const under = () => list.forEach((l, i) => { const n = list[i + 1]; l.under = false; if (!l.on || !n?.on || l.tall || l.page) return; const a = l.el.getBoundingClientRect(), b = n.el.getBoundingClientRect(); l.under = Math.abs(b.top - a.top) < 26; });
