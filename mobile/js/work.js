@@ -1,4 +1,4 @@
-/* work.js: the Projects page and what the four project pages share, plus the middles of DevFolio and EcoBit. Prefix wk.
+/* work.js: what the four project pages share, plus the middles of DevFolio and EcoBit. Prefix wk.
    The middles of Emberhold and Titanic are in work2.js (WX). Every word comes from ../js/content.js */
 'use strict';
 /* 1 small tools */
@@ -23,34 +23,10 @@ function wkDeck(deck, tabs, at = 0) {
   bt.forEach((b, i) => b.onclick = () => deck.scrollTo({ left: i * W, behavior: RM ? 'auto' : 'smooth' }));
 }
 
-/* 3 Projects */
-let wkLast = '';   // the project last opened, so going back finds its panel open
+/* 3 a project as a card */
 // one project as a card: used for "Next project"
 const wkCard = p => `<a class="wk-card art" href="#${p.id}" style="--hue:${HUE[p.id]}"><span class="wk-c1"><b>${esc(p.name)}</b><span>${esc(p.kind)}</span></span><span class="wk-gap" aria-hidden="true"></span><span class="shot" data-shot="${p.id}">${img(p.gallery[0], { sizes: '88vw' })}</span>
   <span class="wk-c2"><span><b>${p.mark[0]}</b>${esc(p.mark[1])}</span>${icon('arrow')}</span></a>`;
-// Projects: four panels on one screen, each on its own moving picture. Scrolling opens them one after the other
-const wkPanel = (p, open) => `<li class="wp${open ? ' open' : ''}" data-p="${p.id}" style="--hue:${HUE[p.id]}"><h2><button type="button" class="wp-h" aria-expanded="${open}" aria-controls="wp-${p.id}"><span class="wp-n"><b>${esc(p.name)}</b><span>${esc(p.kind)}</span></span><i class="wp-x" aria-hidden="true"></i></button></h2>
-  <div class="wp-b" id="wp-${p.id}"><div><a href="#${p.id}" aria-label="Open ${esc(p.name)}"${open ? '' : ' tabindex="-1"'}><span class="shot" data-shot="${p.id}">${img(p.gallery[0], { sizes: '88vw', eager: true })}</span>
-    <span class="wp-f"><span class="wp-k"><b>${p.mark[0]}</b>${esc(p.mark[1])}</span><span class="btn hued has"><span>Open</span><i class="bd" aria-hidden="true">${icon('arrow')}</i><i class="bf" aria-hidden="true"></i></span></span></a></div></div></li>`;
-// the page stands still while you scroll and the panels hand over to each other: x = 0 the first is open, 1 the second. One closes exactly as much as the next opens
-PAGE.projects = {
-  title: 'Projects',
-  html: () => `<section class="wp-stage"><div class="wp-pin"><div class="wp-move"><h1>Projects</h1><ul class="wp-all">${S.projects.map((p, i) => wkPanel(p, !i)).join('')}</ul></div></div></section>`,
-  at: () => { const i = S.projects.findIndex(p => p.id === wkLast); return i > 0 ? i * $('.wp-pin').clientHeight * .55 : 0; },      // back from a project: its panel is the open one
-  mount(r) {
-    const st = $('.wp-stage', r), pin = $('.wp-pin', r), move = $('.wp-move', r), n = S.projects.length, L = $$('.wp', r).map(el => ({ el, box: $('.wp-b', el), head: $('.wp-h', el), a: $('a', el), x: $('.wp-x', el), h: 0 })); let step = 1, over = 0, was = -1, open = 0;
-    const set = x => { if (x === was) return; was = x; const at = Math.round(x);
-      L.forEach((l, i) => { const o = clamp(1 - Math.abs(x - i)); l.box.style.height = (o * l.h).toFixed(1) + 'px'; l.box.style.visibility = o > .02 ? 'visible' : 'hidden'; l.a.style.opacity = clamp((o - .3) / .5).toFixed(3); l.x.style.opacity = clamp(1 - o * 2).toFixed(3); l.x.style.transform = `rotate(${(o * 90).toFixed(1)}deg)`; });
-      move.style.transform = `translateY(${(-over * x / (n - 1)).toFixed(1)}px)`;
-      if (at !== open) { open = at; L.forEach((l, i) => { l.el.classList.toggle('open', i === at); l.head.setAttribute('aria-expanded', i === at); l.a.tabIndex = i === at ? 0 : -1; }); } };
-    const size = () => { const H = pin.clientHeight; step = H * .55; st.style.height = H + step * (n - 1) + 'px'; L.forEach(l => l.h = l.box.firstElementChild.offsetHeight); over = Math.max(0, move.offsetHeight - L.reduce((s, l) => s + l.box.offsetHeight, 0) + Math.max(...L.map(l => l.h)) + parseFloat(getComputedStyle($('#tabs')).height) + 24 - H); was = -1; };
-    size(); fx(st, (p, y) => { const k = clamp(-y / step, 0, n - 1), i = Math.floor(k), f = k - i; set(RM ? Math.round(k) : i + wkEase(clamp((f - .22) / .56))); }); FX.at(-1).size = size;      // each panel stays open for a moment before it hands over
-    Cards.put(L.map(l => ({ el: l.el, id: l.el.dataset.p, title: $('.wp-n', l.el), tall: () => l.head.offsetHeight + l.box.firstElementChild.offsetHeight })));
-    // a tap still works: a closed panel scrolls to its place, the open one leads to its project
-    L.forEach((l, i) => l.head.onclick = () => i === open ? l.a.click() : scrollTo({ top: st.offsetTop + i * step, behavior: RM ? 'auto' : 'smooth' }));
-  },
-};
-
 /* 4 shared parts of a project page */
 const wkFilm = p => { const f = p.film; return `<button type="button" class="wk-film" data-shot="${p.id}" aria-label="Play the film: ${esc(f[2])}"><video muted loop playsinline preload="none" poster="${up(f[4])}"><source src="${up(f[3].replace('.mp4', '-av1.mp4'))}" type='video/mp4; codecs="av01.0.08M.08"'><source src="${up(f[3])}" type="video/mp4"></video><span class="wk-state" aria-hidden="true"><span>${wkIcon('play')}Play</span><span>${wkIcon('pause')}Pause</span></span></button>`; };
 // plays only while it is on screen, and stays paused if you paused it
@@ -139,5 +115,5 @@ const wkRest = p => p.rest || (p.id === 'titanic' ? [1, 2, 3, 4, 5] : []);   // 
 S.projects.forEach(p => PAGE[p.id] = {
   title: p.name,
   html: () => `${wkTop(p)}${wkRead(p)}${WK_M[p.id] ? WK_M[p.id][0](p) : WX[p.id].html(p)}${p.map ? wkMap(p) : ''}${wkInside(p)}${wkRest(p).length ? wkStrip(p, wkRest(p)) : ''}${wkNext(p)}`,
-  mount(r) { wkLast = p.id; if (p.film) wkFilmOn($('.wk-film', r), p); if (WK_M[p.id]) WK_M[p.id][1](r); else WX[p.id].mount(r, p); if (p.map) wkMapOn(r); wkBack(r, p); },
+  mount(r) { if (p.film) wkFilmOn($('.wk-film', r), p); if (WK_M[p.id]) WK_M[p.id][1](r); else WX[p.id].mount(r, p); if (p.map) wkMapOn(r); wkBack(r, p); },
 });

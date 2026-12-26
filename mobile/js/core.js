@@ -1,5 +1,5 @@
 /* core.js: the phone site's base. Helpers, icons, page changes, scroll effects, top bar and tab bar.
-   Pages register themselves: PAGE.projects = { title, html: () => '...', mount(root) {} }. Text comes from ../js/content.js */
+   Pages register themselves: PAGE.learning = { title, html: () => '...', mount(root) {} }. Text comes from ../js/content.js */
 'use strict';
 /* 1 helpers */
 const S = window.SITE, C = S.contact, P = S.person;
@@ -52,9 +52,10 @@ addEventListener('keydown', e => { if (e.key === 'Escape' && layer) closeLayer()
 
 /* 4 pages */
 const PAGE = {}, TABS = [['home', 'Home'], ['projects', 'Projects'], ['recruiter', 'Recruiter <br>view']];
+const HREF = { home: 'top', projects: 'work' };      // Projects is a part of the first page
 const tabOf = v => proj(v) ? 'projects' : v;
 let view = null; const spots = {};
-const parse = () => { const id = decodeURIComponent(location.hash.slice(1)); return id === 'resume' ? { v: 'recruiter' } : PAGE[id] ? { v: id } : { v: 'home', at: id && id !== 'top' && id !== 'home' ? id : '' }; };
+const parse = () => { const id = decodeURIComponent(location.hash.slice(1)); return id === 'resume' ? { v: 'recruiter' } : id === 'projects' ? { v: 'home', at: 'work' } : PAGE[id] ? { v: id } : { v: 'home', at: id && id !== 'top' && id !== 'home' ? id : '' }; };
 function draw(v) {
   FX = []; view = v; const pg = PAGE[v]; app.innerHTML = `<div class="page pg-${v}" style="--hue:${HUE[v] || HUE.home}">${pg.html()}</div>`; document.body.style.setProperty('--hue', HUE[v] || HUE.home); document.body.dataset.at = v; document.title = v === 'home' ? P.name + ' · Portfolio' : pg.title + ' · ' + P.name;
   $('#pgbg').replaceChildren(); Cards.put([]); pg.mount?.(app.firstElementChild);
@@ -62,8 +63,8 @@ function draw(v) {
 }
 // kind: 'in' (deeper), 'back' or 'tab'. from = the tapped picture, which grows into the next page's picture
 async function show(kind = 'tab', from = null, y = null) {
-  const { v, at } = parse(), was = view; const place = () => { const el = at && document.getElementById(at); scrollTo(0, el ? el.getBoundingClientRect().top + scrollY - 8 : y ?? (kind === 'back' ? PAGE[v].at?.() : 0) ?? 0); paint(); };
-  chrome(v); if (v === was) { const el = at && document.getElementById(at); return scrollTo({ top: el ? el.getBoundingClientRect().top + scrollY - 8 : y ?? 0, behavior: RM || y != null ? 'auto' : 'smooth' }); }
+  const { v, at } = parse(), was = view; const place = () => { const el = at && document.getElementById(at); scrollTo(0, y ?? (kind === 'back' && at === 'work' ? cardTop(was) : null) ?? (el ? el.getBoundingClientRect().top + scrollY - 8 : 0)); paint(); };
+  chrome(v); if (v === was) { const el = at && document.getElementById(at); return scrollTo({ top: y ?? (el ? el.getBoundingClientRect().top + scrollY - 8 : 0), behavior: RM || y != null ? 'auto' : 'smooth' }); }
   const name = (el, on) => { if (el) el.style.viewTransitionName = on ? 'shot' : ''; };
   const swap = () => { draw(v); place(); if (kind === 'in' && from) name($('[data-shot]', app), true); if (kind === 'back' && was) name($(`[data-shot="${was}"]`, app), true); };
   if (was === null || RM || !document.startViewTransition) { swap(); if (was !== null && !RM) app.firstElementChild.animate([{ opacity: 0 }, { opacity: 1 }], 220); return; }
@@ -72,7 +73,7 @@ async function show(kind = 'tab', from = null, y = null) {
 }
 history.scrollRestoration = 'manual'; let key = history.state?.key || String(Date.now()); history.replaceState({ ...history.state, key, layer: 0 }, '');
 const keep = () => { spots[key] = scrollY; };
-function go(hash, from) { keep(); const v0 = view; if (hash === location.hash || (hash === '#top' && !location.hash)) return show('tab'); key = String(Date.now()); history.pushState({ key }, '', hash === '#top' || hash === '#home' ? location.pathname + location.search : hash); const v1 = parse().v; show(proj(v1) ? 'in' : proj(v0) && v1 === 'projects' ? 'back' : 'tab', from); }
+function go(hash, from) { keep(); const v0 = view; if (hash === location.hash || (hash === '#top' && !location.hash)) return show('tab'); key = String(Date.now()); history.pushState({ key }, '', hash === '#top' || hash === '#home' ? location.pathname + location.search : hash); const v1 = parse().v; show(proj(v1) ? 'in' : proj(v0) && hash === '#work' ? 'back' : 'tab', from); }
 addEventListener('popstate', e => { if (layer) { shut(); return; } if (e.state?.layer) return history.back(); keep(); const v0 = view; key = e.state?.key || String(Date.now()); show(proj(v0) ? 'back' : proj(parse().v) ? 'in' : 'tab', null, spots[key] ?? null); });
 document.addEventListener('click', e => {
   const t = e.target; if (t.closest('[data-close]')) return closeLayer(); if (t.closest('[data-menu]')) return openMenu(); if (t.closest('[data-contact]')) { e.preventDefault(); return Sheet.contact(); }
@@ -82,15 +83,16 @@ document.addEventListener('click', e => {
 });
 
 /* 5 bars: the menu bubble on top, with the way back beside it on project pages, which step aside while reading, and four buttons under the thumb */
-$('#bar').innerHTML = `<a class="b-l" href="#projects" aria-label="Back to projects">${icon('back')}Projects</a><button type="button" class="b-m" aria-haspopup="dialog" aria-label="Menu" data-menu><i aria-hidden="true"></i></button>`;
+$('#bar').innerHTML = `<a class="b-l" href="#work" aria-label="Back to projects">${icon('back')}Projects</a><button type="button" class="b-m" aria-haspopup="dialog" aria-label="Menu" data-menu><i aria-hidden="true"></i></button>`;
 // the menu: a full page over everything, with every main page
 const MENU = [['home', 'Home'], ['projects', 'Projects'], ['learning', 'Learning'], ['recruiter', 'Recruiter view'], ['contact', 'Contact']];
-function openMenu() { const el = $('#menu'), t = tabOf(view); el.innerHTML = `<button type="button" class="b-m" aria-label="Close menu" data-close><i aria-hidden="true"></i></button><nav aria-label="Pages">${MENU.map(([id, n], i) => `<a href="#${id === 'home' ? 'top' : id}" style="--i:${i}"${id === t ? ' aria-current="page"' : ''}><span>${n}</span></a>`).join('')}</nav>`;
+function openMenu() { const el = $('#menu'), t = tabOf(view); el.innerHTML = `<button type="button" class="b-m" aria-label="Close menu" data-close><i aria-hidden="true"></i></button><nav aria-label="Pages">${MENU.map(([id, n], i) => `<a href="#${HREF[id] || id}" style="--i:${i}"${id === t ? ' aria-current="page"' : ''}><span>${n}</span></a>`).join('')}</nav>`;
   el.onkeydown = e => { if (e.key !== 'Tab') return; const a = $$('a,button', el), i = a.indexOf(document.activeElement), j = i + (e.shiftKey ? -1 : 1); if (i < 0 || j < 0 || j >= a.length) { e.preventDefault(); a[e.shiftKey ? a.length - 1 : 0].focus(); } }; openLayer(el); }
 // a page picked in the menu takes the menu's own place in the history, so Back leads to where you were
 function menuGo(hash) { if (layer?.bye) return; if (hash === location.hash) return closeLayer(); keep(); key = String(Date.now()); shut(); history.replaceState({ key }, '', hash === '#top' ? location.pathname + location.search : hash); show('tab'); }
-$('#tabs').innerHTML = `<i class="t-p" aria-hidden="true"></i>${TABS.map(([id, t]) => `${id === 'recruiter' ? '<button type="button" data-contact><span>Contact</span></button>' : ''}<a href="#${id === 'home' ? 'top' : id}" data-tab="${id}"><span>${t}</span></a>`).join('')}`;
-function chrome(v) { const inside = !!proj(v), t = tabOf(v), i = TABS.findIndex(x => x[0] === t); $('#bar').classList.toggle('inside', inside); $('#bar').classList.remove('away'); $$('#tabs a').forEach(a => a.dataset.tab === t ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')); bead(); }
+$('#tabs').innerHTML = `<i class="t-p" aria-hidden="true"></i>${TABS.map(([id, t]) => `${id === 'recruiter' ? '<button type="button" data-contact><span>Contact</span></button>' : ''}<a href="#${HREF[id] || id}" data-tab="${id}"><span>${t}</span></a>`).join('')}`;
+function chrome(v) { const inside = !!proj(v), t = tabOf(v), i = TABS.findIndex(x => x[0] === t); $('#bar').classList.toggle('inside', inside); $('#bar').classList.remove('away'); mark(t); }
+function mark(t) { const a = $('#tabs [aria-current]'), b = $(`#tabs [data-tab="${t}"]`); if (a === b) return; a?.removeAttribute('aria-current'); b?.setAttribute('aria-current', 'page'); bead(); }
 // the highlight takes the place and the width of the current word
 function bead() { const a = $('#tabs [aria-current]'), b = $('.t-p'); b.style.opacity = a ? 1 : 0; if (!a) return; b.style.transform = `translateX(${a.offsetLeft}px)`; b.style.width = a.offsetWidth + 'px'; }
 new ResizeObserver(bead).observe($('#tabs')); document.fonts?.ready.then(bead);

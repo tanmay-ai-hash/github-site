@@ -4,7 +4,6 @@
 const nfPts = a => `<ul class="nf-pts">${a.map(t => `<li>${md(t)}</li>`).join('')}</ul>`;
 const nfGo = (href, t, ic = 'arrow', more = '') => `<a class="nf-go" href="${href}" ${more}><span>${t}</span>${icon(ic)}</a>`;
 const nfPdf = `href="${up(C.resumePdf)}" download`;
-const nfName = () => esc(P.name).split(' ').map((w, i) => `<span class="nf-w" style="--w:${i}">${w}</span>`).join(' ');
 const nfH = (t, more = '') => `<h2 class="nf-h rise" ${more}><span>${t}</span></h2>`;                    // arrives out of a blur, then its line draws itself
 const nfMore = (pts, open, pre = '') => `<details class="nf-more"${open ? ' open' : ''}><summary><span class="nf-sh">Show the details</span><span class="nf-hi">Hide the details</span><i aria-hidden="true">${icon('plus')}</i></summary>${pre}${nfPts(pts)}</details>`;
 const nfEnd = k => `<section class="sec nf-end rise"><p>${esc(S.closing[k])}</p><div>${btn('soft', 'Email', 'data-contact', 'mail')}${btn('soft', 'LinkedIn', `href="${C.linkedin}" ${out}`, 'ext')}</div></section>`;
@@ -61,14 +60,14 @@ PAGE.learning = { title: 'Learning', html: () => `
   <section class="sec">${nfH('Also learned')}<ul class="nf-also">${S.learning.also.map(m => `<li class="rise">${nfNote(m)}</li>`).join('')}</ul></section>
   ${nfEnd('learning')}`, mount(r) { railOn($('.rail', r)); } };
 
-/* 4 Recruiter view: short lists, nothing to unfold. The PDF has the full version */
-const nfList = a => `<ul class="nf-list">${a.map(([t, sub, href, more = '']) => { const h = `<b>${esc(t)}</b><span>${esc(sub)}</span>`; return `<li class="rise">${href ? `<a href="${href}" ${more}>${h}${icon(more ? 'ext' : 'arrow')}</a>` : h}</li>`; }).join('')}</ul>`;
-const nfSec = (t, h) => `<section class="sec nf-s">${nfH(t)}${h}</section>`;
-const nfJobs = () => nfList(S.experience.map(x => { const t = S.timeline.find(t => t.dates === x.dates) || x; return [t.title, `${t.word || x.org}, ${x.dates}`]; }));
+/* 4 Recruiter view, to be understood in five seconds: a huge name, four ways to get in touch, one glass sheet with what matters, then plain rows on the night. The PDF has the full version */
+const rcWant = P.status.replace(/^Open to /, '').replace(/^./, c => c.toUpperCase());
+const rcJobs = () => [...S.experience.map(x => { const t = S.timeline.find(t => t.dates === x.dates) || x; return [x.dates, t.title, t.org || x.org]; }), [S.education.dates.replace(/ \(.*/, ''), 'B.E. Computer Science', S.education.school]];
 PAGE.recruiter = { title: 'Recruiter view', html: () => `
-  <section class="sec nf-top nf-rec"><h1 class="rise nf-b">${nfName()}</h1><p class="lead rise" style="--i:2">${esc(S.hero.short[0])}</p>
-    <div class="two rise" style="--i:3">${btn('main', 'Email', 'data-contact', 'mail')}${btn('soft', 'Résumé', nfPdf + ' aria-label="Résumé, download PDF"', 'down')}</div>
-    <div class="two nf-two2 rise" style="--i:4">${btn('soft', 'LinkedIn', `href="${esc(C.linkedin)}" ${out}`, 'ext')}${btn('soft', 'GitHub', `href="${esc(C.github)}" ${out}`, 'ext')}</div>
-    <dl class="nf-facts rise" style="--i:5">${[['Looking for', P.status.replace(/^Open to /, '').replace(/^./, c => c.toUpperCase())], ['Graduating', '2028'], ['Works with', HMS[0][1].join(', ')]].map(([a, b]) => `<div><dt>${a}</dt><dd>${esc(b)}</dd></div>`).join('')}</dl></section>
-  ${nfSec('Projects', `<ul class="nf-pr">${S.projects.map(p => `<li class="rise"><a class="glass" href="#${p.id}" style="--hue:${HUE[p.id]}"><span class="shot" data-shot="${p.id}">${img(p.gallery[0], { sizes: '44vw' })}</span><span class="nf-pt"><strong>${esc(p.name)}</strong><span>${esc(p.kind)}</span></span></a></li>`).join('')}</ul>`)}
-  ${nfSec('Experience', nfJobs())}`, mount() {} };
+  <header class="rc-top"><h1 aria-label="${esc(P.name)}">${esc(P.name).split(' ').map((w, i) => `<span class="rc-in" aria-hidden="true" style="--i:${i}">${w}</span>`).join('')}</h1><p class="lead rc-in" style="--i:2">${esc(S.hero.short[0])}</p>
+    <div class="rc-act rc-in" style="--i:3">${btn('main', 'Email', 'data-contact', 'mail')}${btn('soft', 'Résumé', nfPdf + ' aria-label="Résumé, download PDF"', 'down')}${btn('soft', 'LinkedIn', `href="${esc(C.linkedin)}" ${out}`, 'ext')}${btn('soft', 'GitHub', `href="${esc(C.github)}" ${out}`, 'ext')}</div>
+    <dl class="rc-sheet rc-in" style="--i:4"><div class="rc-want"><dt>Looking for</dt><dd>${esc(rcWant)}</dd></div><div><dt>Graduating</dt><dd>2028</dd></div><div><dt>Works with</dt><dd>${esc(HMS[0][1].join(', '))}</dd></div></dl></header>
+  <section class="sec rc-s">${nfH('Projects')}<ul class="rc-list">${S.projects.map(p => `<li class="rise"><a href="#${p.id}" style="--hue:${HUE[p.id]}"><span class="rc-n"><strong>${esc(p.name)}</strong><span>${esc(p.kind)}</span></span><span class="shot" data-shot="${p.id}">${img(p.gallery[0], { sizes: '34vw' })}</span></a></li>`).join('')}</ul></section>
+  <section class="sec nf-past rc-s">${nfH('So far')}<ul class="rail"><i class="fill"></i>${rcJobs().map(([d, t, o]) => `<li><p class="nf-when">${esc(d)}</p><h3>${esc(t)}</h3><p class="nf-at">${esc(o)}</p></li>`).join('')}</ul></section>
+  <section class="sec rc-end"><h2 class="rise">Let’s talk.</h2><div class="rise" style="--i:1">${btn('main', 'Email me', 'data-contact', 'mail')}</div></section>`,
+  mount(r) { railOn($('.rail', r)); } };

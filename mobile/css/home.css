@@ -14,7 +14,7 @@
 }
 @keyframes hmB{from{opacity:0;transform:translateY(14px);filter:blur(14px)}}@keyframes hmU{from{opacity:0;transform:translateY(18px)}}@keyframes hmG{from{opacity:0;transform:scale(.6)}}
 /* the dust writes the name, then the real letters light up in its place */
-@media (prefers-reduced-motion:no-preference){.hm-hero h1.wait span{animation:none;opacity:0}.hm-hero h1.form span{animation:hmF .5s .78s ease-out both}.hm-hero h1.form~.lead{animation-delay:1s}.hm-hero h1.form~.hm-act{animation-delay:1.12s}}@keyframes hmF{from{opacity:0}}
+@media (prefers-reduced-motion:no-preference){.hm-hero h1.wait span{animation:none;opacity:0}.hm-hero h1.form span{animation:none;opacity:0;transition:opacity .45s ease-out}.hm-hero h1.form.lit span{opacity:1}.hm-hero h1.form~.lead{animation-delay:1s}.hm-hero h1.form~.hm-act{animation-delay:1.12s}}
 /* section titles arrive once, word by word */
 .hm-h span{display:inline-block}
 @media (prefers-reduced-motion:no-preference){.hm-h span{opacity:0;transform:translateY(16px);transition:opacity .7s var(--out),transform .8s var(--out);transition-delay:calc(var(--i)*90ms)}.hm-h.in span{opacity:1;transform:none}}
