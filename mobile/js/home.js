@@ -1,12 +1,12 @@
 /* home.js: the first page. A name that is liquid to the touch, a few words, four projects that stack, a map of skills, the timeline, contact */
 'use strict';
 // a .rail list fills as it is read; its items light up when the line reaches them
-function railOn(ul) { if (!ul) return; const f = ul.querySelector('.fill'), li = [...ul.querySelectorAll(':scope>li:not(.fill)')]; fx(ul, (p, y, r) => { const at = vh * .62 - y; f?.style.setProperty('--k', RM ? 1 : clamp(at / r.h).toFixed(4)); li.forEach(e => e.classList.toggle('got', RM || e.offsetTop + 10 < at)); }, 200); }
+function railOn(ul) { if (!ul) return; const f = ul.querySelector('.fill'), li = [...ul.querySelectorAll(':scope>li:not(.fill)')]; let tops = li.map(e => e.offsetTop); fx(ul, (p, y, r) => { const at = vh * .62 - y; f?.style.setProperty('--k', RM ? 1 : clamp(at / r.h).toFixed(4)); li.forEach((e, i) => e.classList.toggle('got', RM || tops[i] + 10 < at)); }, 200); FX.at(-1).size = () => tops = li.map(e => e.offsetTop); }
 
 /* 1 the liquid name. One WebGL2 canvas over the name draws a slow orbit of dust and, while a finger is down, glass drops that bend and magnify the letters.
    At rest the real text shows, so it is always sharp. The canvas takes over only while there are drops */
 const Liquid = (() => {
-  const cv = document.createElement('canvas'), gl = RM ? null : cv.getContext('webgl2', { alpha: true, premultipliedAlpha: true, antialias: false, depth: false }), N = 6, DUST = 1500;
+  const cv = document.createElement('canvas'), gl = RM ? null : cv.getContext('webgl2', { alpha: true, premultipliedAlpha: true, antialias: false, depth: false }), N = 6, DUST = 1100;
   const VQ = '#version 300 es\nlayout(location=0) in vec2 a;void main(){gl_Position=vec4(a,0.,1.);}';
   const FQ = `#version 300 es
 precision highp float;uniform vec2 r;uniform float q;uniform vec3 b[6];uniform vec4 box;uniform sampler2D tx;out vec4 o;      // b: drops x, y, radius. box: the name's picture x, y, w, h. All in canvas px from the top left
@@ -34,7 +34,7 @@ void main(){float k=1.-pow(1.-clamp(go*1.3-a.w*.3,0.,1.),3.),an=a.x+t*(.055+.03*
  vec2 n=p*q/r*2.-1.;gl_Position=vec4(n.x,-n.y,0.,1.);float s=fract(a.w*57.3);gl_PointSize=(1.2+s*s*s*2.6)*q*(1.+.28*z);
  float e=min(p.y,r.y/q-p.y);al=k*(.16+.62*s*s)*(.74+.26*z)*(.7+.3*sin(t*.8+a.w*80.))*smoothstep(0.,46.,e);col=mix(vec3(.42,.62,1.),vec3(.86,.92,1.),fract(a.w*13.7));}`;
   const FD = '#version 300 es\nprecision mediump float;in float al;in vec3 col;out vec4 o;void main(){float a=al*smoothstep(.5,.12,length(gl_PointCoord-.5));o=vec4(col*a,a*.6);}';
-  let P1 = null, P2, u1, u2, quad, pts, tex, host = null, h1 = null, on = false, raf = 0, last = 0, t0 = 0, q = 2, dens = 1, slow = 0, W = 0, H = 0, mid = [0, 0], box = null, wet = false, down = false, mine = false, ghost = null, tick = null, fin = { x: 0, y: 0, v: 0 }, ready = 0;
+  let P1 = null, P2, u1, u2, quad, pts, tex, host = null, h1 = null, on = false, raf = 0, last = 0, drew = 0, t0 = 0, q = 2, dens = 1, slow = 0, W = 0, H = 0, mid = [0, 0], box = null, wet = false, down = false, mine = false, ghost = null, tick = null, fin = { x: 0, y: 0, v: 0 }, ready = 0;
   const balls = Array.from({ length: N }, () => ({ x: 0, y: 0, vx: 0, vy: 0, r: 0, vr: 0 })), SIZE = [48, 31, 25, 19, 14, 10];
   function init() {
     const prog = (v, f) => { const p = gl.createProgram(); for (const [t, s] of [[gl.VERTEX_SHADER, v], [gl.FRAGMENT_SHADER, f]]) { const h = gl.createShader(t); gl.shaderSource(h, s); gl.compileShader(h); if (!gl.getShaderParameter(h, gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(h)); gl.attachShader(p, h); } gl.linkProgram(p); return p; }, loc = (p, a) => Object.fromEntries(a.map(n => [n, gl.getUniformLocation(p, n)]));
@@ -48,7 +48,7 @@ void main(){float k=1.-pow(1.-clamp(go*1.3-a.w*.3,0.,1.),3.),an=a.x+t*(.055+.03*
   cv.setAttribute('aria-hidden', 'true'); cv.className = 'hm-liq';
   cv.addEventListener('webglcontextlost', e => { e.preventDefault(); P1 = null; dry(); }); cv.addEventListener('webglcontextrestored', () => { init(); size(); kick(); });
   const dry = () => { wet = false; h1?.classList.remove('wet'); };
-  function size() { if (!host || !P1) return; W = cv.clientWidth; H = cv.clientHeight; q = Math.min(devicePixelRatio || 1, 3) * dens; cv.width = Math.round(W * q); cv.height = Math.round(H * q); const b = cv.getBoundingClientRect(), a = h1.getBoundingClientRect(); mid = [a.left - b.left + a.width / 2, a.top - b.top + a.height * .53]; box = null; }
+  function size() { if (!host || !P1) return; W = cv.clientWidth; H = cv.clientHeight; q = Math.min(devicePixelRatio || 1, 2) * dens; cv.width = Math.round(W * q); cv.height = Math.round(H * q); const b = cv.getBoundingClientRect(), a = h1.getBoundingClientRect(); mid = [a.left - b.left + a.width / 2, a.top - b.top + a.height * .53]; box = null; }
   // the name's picture: every letter drawn exactly where the page drew it
   function letters() {
     const b = cv.getBoundingClientRect(), a = h1.getBoundingClientRect(), pad = 14, x = Math.floor((a.left - b.left - pad) * q), y = Math.floor((a.top - b.top - pad) * q), w = Math.ceil((a.width + pad * 2) * q), h = Math.ceil((a.height + pad * 2) * q), c = document.createElement('canvas'), k = c.getContext('2d'), cs = getComputedStyle(h1); c.width = w; c.height = h; k.setTransform(q, 0, 0, q, -x, -y); k.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`; k.fillStyle = '#fff'; k.textBaseline = 'alphabetic';
@@ -64,7 +64,7 @@ void main(){float k=1.-pow(1.-clamp(go*1.3-a.w*.3,0.,1.),3.),an=a.x+t*(.055+.03*
     });
   }
   function frame(now) {
-    raf = 0; if (!on || !P1 || !cv.isConnected) return; const d = now - last, dt = Math.min(40, d); last = now; if (d > 26 && d < 200 && ++slow > 40 && dens > .6) { dens *= .7; slow = 0; size(); } move(now, dt);
+    raf = 0; if (!on || !P1 || !cv.isConnected) return; if (!wet && !down && (scrolling(now) || now - drew < 30)) { last = now; return kick(); } drew = now; const d = now - last, dt = Math.min(40, d); last = now; if (d > 26 && d < 200 && ++slow > 40 && dens > .6) { dens *= .7; slow = 0; size(); } move(now, dt);
     const any = balls.some(b => b.r > .8); if (any && !box) letters(); if (any !== wet) { wet = any; h1.classList.toggle('wet', any); }                              // the switch happens in this same frame
     gl.disable(gl.SCISSOR_TEST); gl.viewport(0, 0, cv.width, cv.height); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
     gl.useProgram(P2); gl.bindVertexArray(pts); gl.uniform2f(u2.r, cv.width, cv.height); gl.uniform1f(u2.q, q); gl.uniform1f(u2.t, (now - t0) / 1000 + 9); gl.uniform1f(u2.go, clamp((now - t0) / 2600)); gl.uniform3f(u2.c, mid[0], mid[1], Math.min(W * .5, 250)); gl.uniform3f(u2.f, balls[0].x, balls[0].y, balls[0].r); gl.drawArrays(gl.POINTS, 0, DUST);
@@ -81,7 +81,7 @@ void main(){float k=1.-pow(1.-clamp(go*1.3-a.w*.3,0.,1.),3.),an=a.x+t*(.055+.03*
     if (e.type === 'pointermove' && !down && e.pointerType !== 'mouse') return; const b = cv.getBoundingClientRect(); mine = true; ghost = null; clearInterval(tick); fin.x = e.clientX - b.left; fin.y = e.clientY - b.top - (e.pointerType === 'touch' ? 34 : 0);      // a little above the finger, so the drop is not hidden by it
     if (!down && !balls.some(b => b.r > 1)) balls.forEach(b => { b.x = fin.x; b.y = fin.y; b.vx = b.vy = 0; }); down = true;
   }
-  const drift = () => { if (mine || !on || down || document.hidden || layer || scrollY > vh * .3) return; balls.forEach(b => { b.x = -60; b.y = mid[1]; b.vx = b.vy = 0; }); fin.x = -40; fin.y = mid[1]; ghost = performance.now(); down = true; };
+  const drift = () => { if (mine || !on || down || document.hidden || layer || scrolling(performance.now()) || scrollY > vh * .3) return; balls.forEach(b => { b.x = -60; b.y = mid[1]; b.vx = b.vy = 0; }); fin.x = -40; fin.y = mid[1]; ghost = performance.now(); down = true; };
   return {
     put(el, name) {
       eye.disconnect(); ro.disconnect(); clearInterval(tick); on = down = mine = wet = false; ghost = null; ready = 0; box = null; balls.forEach(b => b.r = b.vr = 0); host = el; h1 = name; if (!P1) return; el.prepend(cv); t0 = performance.now(); size(); eye.observe(cv); ro.observe(el);

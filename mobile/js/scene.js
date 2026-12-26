@@ -1,6 +1,6 @@
 /* scene.js: the moving print-dot art. One WebGL2 canvas for the whole site:
    - on a project page it sits behind the header (data-scene) and melts into the page's own light at its lower edge
-   - on the first page it draws into each project card's 2D canvas in turn (Scene.cards), about 30 times a second, only cards you can see
+   - on the first page it draws into each project card's 2D canvas in turn (Scene.cards), about 30 times a second, only the card nearest the middle, never during a scroll
    A finger sends rings through the dots. Everything stands still with reduced motion */
 'use strict';
 const Scene = (() => {
@@ -78,7 +78,7 @@ void main(){
 }`;
   // the Earth's outlines, [longitude, latitude], painted once into a small map
   const LAND = [[[-17,15],[-10,30],[10,37],[32,31],[43,12],[51,11],[40,-5],[35,-22],[20,-35],[12,-17],[9,4],[-8,5]],[[-10,37],[-9,44],[0,49],[8,58],[6,62],[25,71],[60,69],[100,77],[140,73],[179,68],[163,58],[142,54],[130,42],[122,38],[121,28],[108,20],[106,10],[98,8],[94,17],[88,21],[80,14],[77,8],[72,20],[66,25],[57,26],[58,20],[45,13],[35,29],[36,36],[27,37],[22,37],[14,44],[16,40],[10,44],[0,41],[-5,36]],[[-168,66],[-156,71],[-125,70],[-95,72],[-82,68],[-94,60],[-80,52],[-78,60],[-64,58],[-56,51],[-66,45],[-75,38],[-81,31],[-81,25],[-90,30],[-97,26],[-95,18],[-87,21],[-84,10],[-78,8],[-95,15],[-106,22],[-117,33],[-124,41],[-124,49],[-135,58],[-152,59],[-165,55]],[[-80,9],[-72,12],[-60,9],[-50,1],[-35,-6],[-39,-16],[-48,-27],[-58,-38],[-66,-47],[-69,-54],[-74,-50],[-71,-30],[-70,-18],[-81,-5]],[[114,-22],[122,-17],[131,-12],[137,-15],[142,-11],[147,-20],[153,-28],[149,-38],[140,-37],[131,-32],[116,-35]],[[-55,60],[-42,60],[-20,70],[-18,80],[-45,83],[-68,77]],[[96,5],[104,-5],[115,-8],[118,2],[109,2]],[[131,32],[136,34],[141,37],[145,44],[140,42],[136,36]],[[-6,50],[1,52],[-3,58],[-6,56]],[[44,-16],[50,-15],[47,-25],[44,-23]],[[167,-46],[174,-41],[178,-38],[173,-35],[172,-43]]];
-  let U = null, host = null, cards = [], on = false, raf = 0, odd = 0, kind = 0, rings = [], t0 = performance.now() - 14000, slow = 0, last = 0, dens = 1;
+  let U = null, host = null, cards = [], on = false, raf = 0, kind = 0, rings = [], clock = 14, drew = 0, slow = 0, last = 0, dens = 1;
   function init() {
     if (!gl) return; const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return s; }, p = gl.createProgram(), a = sh(gl.VERTEX_SHADER, VS), b = sh(gl.FRAGMENT_SHADER, FS);
     gl.attachShader(p, a); gl.attachShader(p, b); gl.bindAttribLocation(p, 0, 'a'); gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw Error(gl.getShaderInfoLog(b) || gl.getProgramInfoLog(p));
@@ -89,32 +89,36 @@ void main(){
   }
   try { init(); } catch (e) { console.warn('dots off:', e.message); U = null; }
   cv.addEventListener('webglcontextlost', e => { e.preventDefault(); U = null; }); cv.addEventListener('webglcontextrestored', () => { init(); kick(); });
-  const dpr = () => Math.min(devicePixelRatio || 1, 2) * dens;
+  const dpr = () => Math.min(devicePixelRatio || 1, 1.5) * dens;
   function paint(w, h, q, k, fo, list, head, now) {
     const u = new Float32Array(15).fill(9); list.slice(-5).forEach((r, i) => u.set([r[0], r[1], (now - r[2]) / 1000], i * 3));
-    gl.viewport(0, 0, w, h); gl.uniform2f(U.r, w, h); gl.uniform1f(U.t, RM ? 21 : (now - t0) / 1000); gl.uniform1f(U.k, k); gl.uniform1f(U.q, q); gl.uniform1f(U.cell, head ? 3.4 : 3.8); gl.uniform1f(U.hd, head); gl.uniform3fv(U.fo, fo); gl.uniform3fv(U.rg, u); gl.drawArrays(gl.TRIANGLES, 0, 3);
+    gl.viewport(0, 0, w, h); gl.uniform2f(U.r, w, h); gl.uniform1f(U.t, RM ? 21 : clock); gl.uniform1f(U.k, k); gl.uniform1f(U.q, q); gl.uniform1f(U.cell, head ? 3.4 : 3.8); gl.uniform1f(U.hd, head); gl.uniform3fv(U.fo, fo); gl.uniform3fv(U.rg, u); gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
   const fresh = (l, now) => l.filter(r => now - r[2] < 2600);
   function head(now) { const w = host.clientWidth, h = host.clientHeight, q = dpr(), W = Math.round(w * q), Hh = Math.round(h * q); if (!U || !W || !Hh) return; if (cv.width !== W || cv.height !== Hh) { cv.width = W; cv.height = Hh; } rings = fresh(rings, now); paint(W, Hh, q, kind, [w * .5, h * .58, Math.min(h * (kind === 3 ? .30 : .31), w * .3)], rings, 1, now); }
   // one card: measured when its size changes, drawn into its own 2D canvas
   function card(c, now) { if (!U) return; const q = dpr(), W = Math.round(c.w * q), Hh = Math.round(c.h * q); if (!W || !Hh) return; if (cv.width < W || cv.height < Hh) { cv.width = Math.max(cv.width, W); cv.height = Math.max(cv.height, Hh); } if (c.cv.width !== W || c.cv.height !== Hh) { c.cv.width = W; c.cv.height = Hh; } c.rings = fresh(c.rings, now); paint(W, Hh, q, c.k, c.fo, c.rings, 0, now); c.x.globalCompositeOperation = 'copy'; c.x.drawImage(cv, 0, cv.height - Hh, W, Hh, 0, 0, W, Hh); c.drawn = true; }
   const shown = () => cards.filter((c, i) => { if (!c.on) return false; const n = cards[i + 1]; if (!n || !n.on) return true; const a = c.el.getBoundingClientRect(), b = n.el.getBoundingClientRect(); return b.top - a.top >= 26 || Math.abs(b.left - a.left) >= 26; });   // a card fully under the next one rests
+  const front = l => { let best = l[0], d = 1e9; l.forEach(c => { const b = c.el.getBoundingClientRect(), k = Math.hypot(b.left + b.width / 2 - vw / 2, b.top + b.height / 2 - vh / 2); if (k < d) { d = k; best = c; } }); return best; };
   function frame(now) {
     raf = 0; const d = now - last; last = now; if (d > 26 && d < 200 && ++slow > 40 && dens > .5) { dens *= .75; slow = 0; }      // a phone that cannot keep up gets fewer pixels
-    if (host) { if (!on || !host.isConnected) return; head(now); return kick(); }
+    if (host ? !on || !host.isConnected : !cards.length) return; if (scrolling(now) || now - drew < 30) return kick(); clock += Math.min(50, now - drew) / 1000; drew = now;
+    if (host) { head(now); return kick(); }
     if (!cards.length || !cards[0].el.isConnected) { cards = []; return; } const l = shown(); if (!l.length) { if (cards.some(c => c.on)) kick(); return; }
-    odd++; if (l.length > 1) card(l[odd % l.length], now); else if (odd & 1) card(l[0], now); kick();                            // never more than one card per frame
+    card(front(l), now); kick();                            // only the card nearest the middle moves; the others hold their last picture
   }
   const kick = () => { if (!raf && !RM && (host ? on : cards.some(c => c.on))) raf = requestAnimationFrame(frame); };
   const eye = new IntersectionObserver(a => a.forEach(e => { const n = last = performance.now(); if (e.target === host) { on = e.isIntersecting; if (on) head(n); } else { const c = cards.find(c => c.el === e.target); if (!c) return; c.on = e.isIntersecting; if (c.on && !c.drawn) card(c, n); } kick(); }), { rootMargin: '10%' });
   const fit = c => { c.w = c.el.clientWidth; c.h = c.el.clientHeight; const g = c.gap, a = g.offsetTop, b = g.offsetHeight; c.fo = [c.w * .5, a + b * .5 + (c.k === 3 ? b * .06 : 0), Math.min(b * (c.k === 3 ? .34 : c.k === 4 ? .36 : .42), c.w * .30)]; c.drawn = false; if (c.on || RM) card(c, performance.now()); };
+  // the first picture of each card is drawn ahead, one at a time in quiet moments, so no card has to start up in the middle of a scroll
+  const warm = l => { const n = performance.now(), c = l.find(c => !c.drawn && c.w); if (l !== cards || !c) return; if (!scrolling(n)) card(c, n); setTimeout(warm, 220, l); };
   const ro = new ResizeObserver(a => a.forEach(e => { if (e.target === host) { if (on) head(performance.now()); } else { const c = cards.find(c => c.el === e.target); if (c) fit(c); } }));
   const ring = (box, list, e) => { if (RM) return; const b = box.getBoundingClientRect(), n = performance.now(), l = list[list.length - 1]; if (e.type === 'pointermove' && l && n - l[2] < 130) return; list.push([(e.clientX - b.left) / b.width, (b.bottom - e.clientY) / b.width, n]); };
   const both = (el, fn) => { el.addEventListener('pointerdown', fn, { passive: true }); el.addEventListener('pointermove', fn, { passive: true }); };
   return {
     put(el) { eye.disconnect(); ro.disconnect(); cards = []; host = el; on = false; rings = []; if (!el || !U) { cv.remove(); return; } kind = KIND[el.dataset.scene] || 0; el.append(cv); eye.observe(el); ro.observe(el); both(el.parentElement, e => { if (host === el) ring(el, rings, e); }); },
     // list: [{ el, id, gap }]. el = the card (its first canvas gets the art), gap = the element whose place stays open for the picture
-    cards(list) { if (!U) return; cv.remove(); cards = list.map(({ el, id, gap }) => { const c = el.querySelector('canvas'), o = { el, gap, k: KIND[id] || 0, cv: c, x: c.getContext('2d'), on: false, rings: [], w: 0, h: 0 }; both(el, e => ring(el, o.rings, e)); return o; }); cards.forEach(c => { ro.observe(c.el); eye.observe(c.el); }); },
+    cards(list) { if (!U) return; cv.remove(); cards = list.map(({ el, id, gap }) => { const c = el.querySelector('canvas'), o = { el, gap, k: KIND[id] || 0, cv: c, x: c.getContext('2d'), on: false, rings: [], w: 0, h: 0 }; both(el, e => ring(el, o.rings, e)); return o; }); cards.forEach(c => { ro.observe(c.el); eye.observe(c.el); }); setTimeout(warm, 1200, cards); },
     ring(x, y) { rings.push([x, y, performance.now()]); },      // x and y as a share of the width, from the bottom left
     get ok() { return !!U; },
   };

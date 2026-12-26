@@ -76,7 +76,7 @@
 .wk-read dl>div:first-child{border-top:0}
 .wk-gate>span{background:var(--sheen),rgb(12 19 36/.7);box-shadow:var(--edge),var(--drop)}
 .wk-loop{border-radius:var(--r);box-shadow:var(--edge)}
-.wk-state,.wk-zip{border-radius:99px;box-shadow:var(--edge),var(--drop)}.wk-state{background:rgb(8 12 22/.62);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+.wk-state,.wk-zip{border-radius:99px;box-shadow:var(--edge),var(--drop)}.wk-state{background:rgb(8 12 22/.8)}
 .wk-film{border-radius:28px}.wk-film::after{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;box-shadow:var(--edge)}
 h2+.wk-fold,h2+.wk-list,h2+.wk-to{margin-top:22px}
 /* the Projects deck: name on top, the moving art in the open part, the picture and one number below */

@@ -10,21 +10,21 @@
 .hm-hero .lead{position:relative;margin-top:6px;color:#dbe4f5}
 .hm-act{position:relative;z-index:2;display:flex;justify-content:center;gap:12px;margin-top:30px}
 @media (prefers-reduced-motion:no-preference){
-  .hm-hero h1 span{animation:hmB .9s calc(.12s + var(--i)*.07s) var(--out) both}.hm-hero .lead,.hm-act{animation:hmB .8s .68s var(--out) both}.hm-act{animation:hmU .8s .82s var(--out) both}.hm-glow{animation:hmG 2.2s var(--out) both,hmP 9s 2.2s ease-in-out infinite alternate}
+  .hm-hero h1 span{animation:hmB .9s calc(.12s + var(--i)*.07s) var(--out) both}.hm-hero .lead,.hm-act{animation:hmB .8s .68s var(--out) both}.hm-act{animation:hmU .8s .82s var(--out) both}.hm-glow{animation:hmG 2.2s var(--out) both}
 }
-@keyframes hmB{from{opacity:0;transform:translateY(14px);filter:blur(14px)}}@keyframes hmU{from{opacity:0;transform:translateY(18px)}}@keyframes hmG{from{opacity:0;transform:scale(.6)}}@keyframes hmP{to{transform:scale(1.12)}}
+@keyframes hmB{from{opacity:0;transform:translateY(14px);filter:blur(14px)}}@keyframes hmU{from{opacity:0;transform:translateY(18px)}}@keyframes hmG{from{opacity:0;transform:scale(.6)}}
 /* section titles arrive once, word by word */
 .hm-h span{display:inline-block}
-@media (prefers-reduced-motion:no-preference){.hm-h span{opacity:0;transform:translateY(14px);filter:blur(12px);transition:opacity .7s var(--out),transform .8s var(--out),filter .7s var(--out);transition-delay:calc(var(--i)*90ms)}.hm-h.in span{opacity:1;transform:none;filter:none}}
+@media (prefers-reduced-motion:no-preference){.hm-h span{opacity:0;transform:translateY(16px);transition:opacity .7s var(--out),transform .8s var(--out);transition-delay:calc(var(--i)*90ms)}.hm-h.in span{opacity:1;transform:none}}
 /* about: read it as you scroll */
 .hm-say{padding-top:56px;padding-bottom:44px}.hm-say p{font-size:clamp(1.875rem,8.700vw,2.875rem);line-height:1.2;letter-spacing:-.045em;font-weight:500;text-wrap:wrap}
 .hm-say span{display:inline-block;opacity:.2;transition:opacity .6s var(--out)}.hm-say .lit{opacity:1}
 /* projects: cards that stack, each with its own moving picture */
 .hm-deck{margin:26px calc(var(--pad)*-1 + 10px) 0}
 .hm-w{position:sticky;top:calc(12px + env(safe-area-inset-top) + var(--n)*9px);padding-bottom:18px}
-.hm-c{position:relative;isolation:isolate;display:flex;flex-direction:column;height:clamp(452px,calc(100svh - var(--tabs) - 58px),690px);padding:18px 16px 16px;border-radius:32px;transform-origin:50% 0;background:linear-gradient(160deg,color-mix(in srgb,var(--hue) 34%,#0b1120),#0b1120);box-shadow:0 0 54px -10px color-mix(in srgb,var(--hue) 42%,transparent),0 -16px 34px -14px rgb(0 0 0/.6)}
+.hm-c{position:relative;isolation:isolate;display:flex;flex-direction:column;height:clamp(452px,calc(100svh - var(--tabs) - 58px),690px);padding:18px 16px 16px;border-radius:32px;transform-origin:50% 0;will-change:transform;background:linear-gradient(160deg,color-mix(in srgb,var(--hue) 34%,#0b1120),#0b1120);box-shadow:0 0 54px -10px color-mix(in srgb,var(--hue) 42%,transparent),0 -16px 34px -14px rgb(0 0 0/.6)}
 .hm-c>canvas{position:absolute;inset:0;width:100%;height:100%;border-radius:inherit;z-index:-1}
-.hm-c::before,.hm-c::after{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none}.hm-c::before{box-shadow:var(--edge)}.hm-c::after{background:#05080f;opacity:var(--dk,0)}
+.hm-c::before,.hm-c::after{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none}.hm-c::before{box-shadow:var(--edge)}.hm-c::after{will-change:opacity;background:#05080f;opacity:var(--dk,0)}
 .hm-top{display:flex;align-items:center;justify-content:space-between;gap:12px;color:#fff;text-align:right;line-height:1.25;font-weight:500}.hm-top .tag{color:#fff;background:rgb(6 10 22/.5)}
 .hm-c strong{margin:14px 0 0 -.03em;font-weight:500;font-size:clamp(2.750rem,16vw,5rem);line-height:1.02;letter-spacing:-.062em}.hm-k{margin-top:6px;font-size:1.1875rem;line-height:1.3;letter-spacing:-.018em;color:#eef2fb}
 .hm-gap{flex:1;min-height:0}

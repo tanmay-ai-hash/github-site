@@ -25,12 +25,14 @@ const btn = (kind, text, attrs = '', ic = '') => { const t = /\bhref=/.test(attr
 const out = 'target="_blank" rel="noopener"';
 
 /* 2 scroll effects. fx(el, fn): while el is on screen, fn gets p = 0 when its top enters at the bottom and 1 when its bottom leaves at the top, and y = its top on screen */
-let FX = [], vh = innerHeight, vw = innerWidth, due = false;
+let FX = [], vh = innerHeight, vw = innerWidth, due = false, pageH = 1;
 const fx = (el, fn, pad = 0) => { if (el) FX.push({ el, fn, pad, top: 0, h: 0, was: null }); };
-function measure() { vh = innerHeight; vw = innerWidth; const y = scrollY; FX.forEach(f => { const s = f.el.style.transform; const b = f.el.getBoundingClientRect(); f.top = b.top + y; f.h = b.height; f.was = null; if (s) f.el.style.transform = s; }); paint(); }
+function measure() { vh = innerHeight; vw = innerWidth; const y = scrollY; FX.forEach(f => { const s = f.el.style.transform; const b = f.el.getBoundingClientRect(); f.top = b.top + y; f.h = b.height; f.was = null; if (s) f.el.style.transform = s; f.size?.(); }); pageH = document.documentElement.scrollHeight; paint(); }
 function paint() { due = false; const y = scrollY; for (const f of FX) { const t = f.top - y; if (t > vh + f.pad || t + f.h < -f.pad) { const k = t > 0 ? 0 : 1; if (f.was !== k) { f.was = k; f.fn(k, t, f); } continue; } f.was = null; f.fn(clamp((vh - t) / (vh + f.h)), t, f); } bars(y); }
 const ask = () => { if (!due) { due = true; requestAnimationFrame(paint); } };
 addEventListener('scroll', ask, { passive: true });
+// canvases rest while anything scrolls, so a phone can spend the whole frame on the scroll itself
+let scrolledAt = -1e4; addEventListener('scroll', () => scrolledAt = performance.now(), { passive: true, capture: true }); const scrolling = now => now - scrolledAt < 130;
 let wide = innerWidth; addEventListener('resize', () => { if (innerWidth !== wide || Math.abs(innerHeight - vh) > 140) { wide = innerWidth; measure(); } });   // the address bar sliding away is not a new layout
 new ResizeObserver(() => requestAnimationFrame(measure)).observe(app);
 // .in is added once, when an element comes into view. Use class "rise" for the usual entrance, --i for stagger
@@ -92,5 +94,5 @@ function chrome(v) { const inside = !!proj(v), t = tabOf(v), i = TABS.findIndex(
 // the highlight takes the place and the width of the current word
 function bead() { const a = $('#tabs [aria-current]'), b = $('.t-p'); b.style.opacity = a ? 1 : 0; if (!a) return; b.style.transform = `translateX(${a.offsetLeft}px)`; b.style.width = a.offsetWidth + 'px'; }
 new ResizeObserver(bead).observe($('#tabs')); document.fonts?.ready.then(bead);
-const SKY = $('#sky'); let ly = 0; function bars(y) { const b = $('#bar'); b.classList.toggle('solid', y > 40); if (!RM) SKY.style.setProperty('--sk', clamp(y / Math.max(1, document.documentElement.scrollHeight - vh)).toFixed(4)); if (Math.abs(y - ly) > 8) { b.classList.toggle('away', y > ly && y > 160); ly = y; } }
+const SKY = $$('#sky i'), DRIFT = [150, -90, -70]; let ly = 0; function bars(y) { const b = $('#bar'); b.classList.toggle('solid', y > 40); if (!RM) { const k = clamp(y / Math.max(1, pageH - vh)); SKY.forEach((g, i) => g.style.transform = `translateY(${(k * DRIFT[i]).toFixed(2)}svh)`); } if (Math.abs(y - ly) > 8) { b.classList.toggle('away', y > ly && y > 160); ly = y; } }
 const boot = () => { chrome(parse().v); show('tab'); root.classList.add('ready'); };
