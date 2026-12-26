@@ -14,7 +14,7 @@
 }
 @keyframes hmB{from{opacity:0;transform:translateY(14px);filter:blur(14px)}}@keyframes hmU{from{opacity:0;transform:translateY(18px)}}@keyframes hmG{from{opacity:0;transform:scale(.6)}}
 /* the dust writes the name, then the real letters light up in its place */
-@media (prefers-reduced-motion:no-preference){.hm-hero h1.wait span{animation:none;opacity:0}.hm-hero h1.form span{animation:none;opacity:0;transition:opacity .45s ease-out}.hm-hero h1.form.lit span{opacity:1}.hm-hero h1.form~.lead{animation-delay:1s}.hm-hero h1.form~.hm-act{animation-delay:1.12s}}
+@media (prefers-reduced-motion:no-preference){.hm-hero h1.wait span{animation:none;opacity:0}.hm-hero h1.form span{animation:none;opacity:0;text-shadow:0 0 26px rgb(150 190 255/.95);transition:opacity .5s calc(var(--i)*55ms) ease-out,text-shadow 1.5s calc(.25s + var(--i)*55ms) ease-out}.hm-hero h1.form.lit span{opacity:1;text-shadow:0 0 26px rgb(150 190 255/0)}.hm-hero h1:is(.wait,.form:not(.lit))~:is(.lead,.hm-act){animation:none;opacity:0}.hm-hero h1.form.lit~.lead{animation-delay:.35s}.hm-hero h1.form.lit~.hm-act{animation-delay:.5s}}
 /* section titles arrive once, word by word */
 .hm-h span{display:inline-block}
 @media (prefers-reduced-motion:no-preference){.hm-h span{opacity:0;transform:translateY(16px);transition:opacity .7s var(--out),transform .8s var(--out);transition-delay:calc(var(--i)*90ms)}.hm-h.in span{opacity:1;transform:none}}

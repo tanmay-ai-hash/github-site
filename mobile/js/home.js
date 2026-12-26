@@ -29,26 +29,35 @@ void main(){
  if(al<1.){float a0=T(p);o+=vec4(vec3(.97)*a0,a0)*(1.-al);}
 }`;
   const VD = `#version 300 es
-layout(location=0) in vec4 a;layout(location=1) in vec3 b;uniform vec2 r,c,R,m;uniform vec4 bx;uniform float q,t,g1,g2,name;uniform vec3 f;out float al;out vec3 col;
-// a: four numbers of luck. b: its place in the name, from the name's middle m, and its place on the ring (an angle, chosen so that no two paths cross). c, R: middle and half size of the ring. bx: the words
+layout(location=0) in vec4 a;layout(location=1) in vec3 b;uniform vec2 r,c,R,m;uniform vec4 bx;uniform float q,t,g1,g2,out1,name;uniform vec3 f;out float al,sf;out vec3 col;
+// a: four numbers of luck. b: its place in the name, from the name's middle m, and its place on the ring (an angle, chosen so that no two paths cross). c, R: middle and half size of the ring. bx: the words. out1: how far the page is scrolled away
 float S(float k){k=clamp(k,0.,1.);return k*k*(3.-2.*k);}
+vec2 turn(vec2 v,float k){float s=sin(k),n=cos(k);return vec2(v.x*n-v.y*s,v.x*s+v.y*n);}
 void main(){
- float k1=S(g1*1.45-a.x*.45),x=clamp(g2*1.3-a.y*.3,0.,1.),k2=1.-pow(1.-x,3.),far=step(.94,a.w),l=a.z;
- float an=b.z+t*.10-(1.-k2)*.75,H=t*.62-1.1,d1=fract((H-an)/6.28318),d2=fract((H+2.5-an)/6.28318),e1=smoothstep(0.,.05,d1),e2=smoothstep(0.,.05,d2),tail=exp(-d1*5.)*e1+.85*exp(-d2*5.)*e2,head=exp(-d1*22.)*e1+.85*exp(-d2*22.)*e2,thin=1.-.62*max(exp(-d1*d1*500.),exp(-d2*d2*500.));
- float w=(a.x+a.y+fract(a.w*37.)-1.5)*(.075+.035*sin(an*2.-t*.35))*thin+.012*sin(an*5.+t*.9);if(far>.5)w=-.10+.9*a.x;
- vec2 ring=c+vec2(cos(an),sin(an))*R*(1.+w),loose=c+vec2(cos(a.w*251.),sin(a.w*251.))*max(R,vec2(r.x/q*.5))*(.35+1.25*sqrt(a.y));
- loose+=vec2(sin(t*1.3+a.z*30.),cos(t*1.1+a.x*30.))*7.;
- vec2 from=mix(loose,mix(loose,m+b.xy,k1),name),p=mix(from,ring,k2),u=p-f.xy;float n=length(u);p+=u/max(n,1.)*f.z*exp(-n*n/(f.z*f.z*3.+1.))*1.1;      // the glass drop parts it
- vec2 z=p*q/r*2.-1.;gl_Position=vec4(z.x,-z.y,0.,1.);gl_PointSize=(1.45+l*l*l*2.7+(tail*.7+head*1.5)*k2*(1.-far))*q;
- vec2 o=abs(p-bx.xy)-bx.zw;float clear=smoothstep(0.,22.,length(max(o,0.))),orbit=mix(.60+.55*tail+.5*head,.34,far)*(.80+.20*sin(t*1.1+a.w*80.));
- al=mix(mix(S(g1*4.)*.7,.45+.55*k1,name),orbit*mix(1.,clear,S(x*1.6-.6)),S(x*1.4))*(.45+.55*l);al*=mix(1.,.55,name*step(.01,x)*(1.-S(x*2.2-1.))*(1.-clear));al=min(al,1.);
- col=mix(mix(vec3(.36,.58,1.),vec3(.78,.88,1.),l),vec3(1.),clamp(max((tail*.5+head)*k2,name*k1*(1.-k2)*.7),0.,1.));}`;
-  const FD = '#version 300 es\nprecision mediump float;in float al;in vec3 col;out vec4 o;void main(){float a=al*smoothstep(.5,.12,length(gl_PointCoord-.5));o=vec4(col*a,a*.45);}';
+ float l=a.z,far=step(.95,a.w),row=clamp(.5+b.x/R.x*.42,0.,1.);
+ // 1 it gathers in one turning movement; the first letter is written first
+ float k1=clamp(g1*1.75-row*.42-a.x*.33,0.,1.),e1=1.-pow(1.-k1,3.2);
+ vec2 home=mix(c,m+b.xy,name),loose=c+vec2(cos(a.w*251.),sin(a.w*251.))*max(R,vec2(r.x/q*.5))*(.55+1.15*sqrt(a.y)),in1=home+turn(loose-home,(1.-e1)*.35-e1*.95)*(1.-e1)+vec2(sin(t*1.3+a.z*30.),cos(t*1.1+a.x*30.))*6.*(1.-e1);
+ // 2 it opens like a breath: quick, a little too wide, then settled
+ float x=clamp(g2*1.22-a.y*.22,0.,1.),k2=1.-pow(1.-x,4.),over=sin(x*3.14159)*.07*(1.-x);
+ // 3 the ring: two strands wound around each other, a fine haze, and two comets that narrow towards the head
+ float an=b.z+t*.10-(1.-k2)*.85,H=t*.55-1.1+.25*sin(t*.31),d1=fract((H-an)/6.28318),d2=fract((H+2.6-an)/6.28318),e2=smoothstep(0.,.045,d1),e3=smoothstep(0.,.045,d2),
+  tail=exp(-d1*5.)*e2+.85*exp(-d2*5.)*e3,head=exp(-d1*22.)*e2+.85*exp(-d2*22.)*e3,n1=min(d1,1.-d1),n2=min(d2,1.-d2),thin=1.-.66*max(exp(-n1*n1*420.),exp(-n2*n2*420.));
+ float side=a.w<.42?1.:-1.,haze=step(.80,a.w)*(1.-far),wind=sin(an*3.-t*.45),w=(side*wind*.052+(a.x+a.y-1.)*mix(.026,.16,haze))*thin+.010*sin(an*5.+t*.8),deep=.5+.5*side*cos(an*3.-t*.45);if(far>.5){w=-.10+.9*a.x;deep=.3;}
+ vec2 ring=c+vec2(cos(an),sin(an))*R*(1.+w+over+out1*(.30+.5*a.x)),p=mix(name>.5?in1:mix(loose,c+(loose-c)*.8,0.),ring,k2),u=p-f.xy;float n=length(u);p+=u/max(n,1.)*f.z*exp(-n*n/(f.z*f.z*3.+1.))*1.1;      // the glass drop parts it
+ vec2 z=p*q/r*2.-1.;gl_Position=vec4(z.x,-z.y,0.,1.);
+ float big=l*l*l,air=(1.-e1)*(1.-k2);sf=mix(.12,.0,clamp(big*air*2.,0.,1.));                                      // the nearest loose grains are large and out of focus
+ gl_PointSize=(1.35+big*2.5+air*big*5.+((tail*.7+head*1.4)*(1.-far)+deep*.5)*k2)*q;
+ vec2 o=abs(p-bx.xy)-bx.zw;float clear=smoothstep(0.,22.,length(max(o,0.))),orbit=mix((.40+.42*deep+.55*tail+.5*head)*mix(1.,.6,haze),.32,far)*(.82+.18*sin(t*1.1+a.w*80.));
+ float in2=mix(S(g1*5.)*.75*(1.-.55*big),.5+.5*k1,e1);al=mix(mix(S(g1*4.)*.6,in2,name),orbit*mix(1.,clear,S(x*1.6-.6)),S(x*1.4))*(.45+.55*l);
+ al*=mix(1.,.42,name*step(.01,x)*(1.-S(x*2.2-1.))*(1.-clear))*(1.-S(out1*1.5));al=min(al,1.);
+ col=mix(mix(vec3(.34,.56,1.),vec3(.78,.88,1.),clamp(l*.7+deep*.4*k2,0.,1.)),vec3(1.),clamp(max((tail*.5+head)*k2,name*e1*(1.-k2)*.75),0.,1.));}`;
+  const FD = '#version 300 es\nprecision mediump float;in float al,sf;in vec3 col;out vec4 o;void main(){float d=length(gl_PointCoord-.5),a=al*smoothstep(.5,sf,d);o=vec4(col*a,a*.45);}';
   let P1 = null, P2, u1, u2, quad, pts, tex, host = null, h1 = null, on = false, raf = 0, last = 0, drew = 0, t0 = 0, q = 2, dens = 1, slow = 0, W = 0, H = 0, mid = [0, 0], orb = null, keepOff = [0, 0, 0, 0], told = false, story = 0, clk = 0, letter = null, box = null, wet = false, down = false, mine = false, ghost = null, tick = null, fin = { x: 0, y: 0, v: 0 }, ready = 0;
   const balls = Array.from({ length: N }, () => ({ x: 0, y: 0, vx: 0, vy: 0, r: 0, vr: 0 })), SIZE = [48, 31, 25, 19, 14, 10];
   function init() {
     const prog = (v, f) => { const p = gl.createProgram(); for (const [t, s] of [[gl.VERTEX_SHADER, v], [gl.FRAGMENT_SHADER, f]]) { const h = gl.createShader(t); gl.shaderSource(h, s); gl.compileShader(h); if (!gl.getShaderParameter(h, gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(h)); gl.attachShader(p, h); } gl.linkProgram(p); return p; }, loc = (p, a) => Object.fromEntries(a.map(n => [n, gl.getUniformLocation(p, n)]));
-    P2 = prog(VD, FD); u2 = loc(P2, ['r', 'q', 't', 'g1', 'g2', 'name', 'c', 'R', 'm', 'bx', 'f']); u1 = null; const p1 = prog(VQ, FQ); u1 = loc(p1, ['r', 'q', 'b', 'box', 'tx']);
+    P2 = prog(VD, FD); u2 = loc(P2, ['r', 'q', 't', 'g1', 'g2', 'out1', 'name', 'c', 'R', 'm', 'bx', 'f']); u1 = null; const p1 = prog(VQ, FQ); u1 = loc(p1, ['r', 'q', 'b', 'box', 'tx']);
     const arr = (d, n) => { const v = gl.createVertexArray(); gl.bindVertexArray(v); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, d, gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, n, gl.FLOAT, false, 0, 0); return v; };
     quad = arr(new Float32Array([-1, -1, 3, -1, -1, 3]), 2); const R = Math.random, d = new Float32Array(DUST * 4); for (let i = 0; i < DUST * 4; i++) d[i] = R(); pts = arr(d, 4);
     letter = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, letter); gl.bufferData(gl.ARRAY_BUFFER, Float32Array.from({ length: DUST * 3 }, (_, i) => i % 3 === 2 ? R() * 6.2832 : 0), gl.DYNAMIC_DRAW); gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 0, 0);
@@ -86,10 +95,10 @@ void main(){
     });
   }
   function frame(now) {
-    raf = 0; if (!on || !P1 || !cv.isConnected) return; if (!wet && !down && now - drew < (scrolling(now) ? 30 : 12)) { last = now; return kick(); } drew = now; const d = now - last, dt = Math.min(40, d); last = now; clk += dt / 1000; if (story && clk > .82 && !h1.classList.contains('lit')) h1.classList.add('lit'); if (clk > 3.4 && d > 26 && d < 200 && ++slow > 40 && dens > .6) { dens *= .7; slow = 0; size(); } move(now, dt);
+    raf = 0; if (!on || !P1 || !cv.isConnected) return; if (!wet && !down && now - drew < (scrolling(now) ? 30 : 12)) { last = now; return kick(); } drew = now; const d = now - last, dt = Math.min(40, d); last = now; clk += dt / 1000; if (story && clk > 1.06 && !h1.classList.contains('lit')) h1.classList.add('lit'); if (clk > 4 && d > 26 && d < 200 && ++slow > 40 && dens > .6) { dens *= .7; slow = 0; size(); } move(now, dt);
     const any = balls.some(b => b.r > .8); if (any && !box) letters(); if (any !== wet) { wet = any; h1.classList.toggle('wet', any); }                              // the switch happens in this same frame
     gl.disable(gl.SCISSOR_TEST); gl.viewport(0, 0, cv.width, cv.height); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
-    gl.useProgram(P2); gl.bindVertexArray(pts); gl.uniform2f(u2.r, cv.width, cv.height); gl.uniform1f(u2.q, q); gl.uniform1f(u2.t, clk); const s = clk; gl.uniform1f(u2.name, story); gl.uniform1f(u2.g1, clamp(s / .95)); gl.uniform1f(u2.g2, clamp((s - (story ? 1.2 : 0)) / 1.9)); gl.uniform2f(u2.m, mid[0], mid[1]); gl.uniform2f(u2.c, orb[0], orb[1]); gl.uniform2f(u2.R, orb[2], orb[3]); gl.uniform4fv(u2.bx, keepOff); gl.uniform3f(u2.f, balls[0].x, balls[0].y, balls[0].r); gl.drawArrays(gl.POINTS, 0, DUST);
+    gl.useProgram(P2); gl.bindVertexArray(pts); gl.uniform2f(u2.r, cv.width, cv.height); gl.uniform1f(u2.q, q); gl.uniform1f(u2.t, clk); const s = clk; gl.uniform1f(u2.name, story); gl.uniform1f(u2.out1, clamp(scrollY / (vh * .75))); gl.uniform1f(u2.g1, clamp(s / 1.35)); gl.uniform1f(u2.g2, clamp((s - (story ? 1.62 : 0)) / 2.3)); gl.uniform2f(u2.m, mid[0], mid[1]); gl.uniform2f(u2.c, orb[0], orb[1]); gl.uniform2f(u2.R, orb[2], orb[3]); gl.uniform4fv(u2.bx, keepOff); gl.uniform3f(u2.f, balls[0].x, balls[0].y, balls[0].r); gl.drawArrays(gl.POINTS, 0, DUST);
     if (any) {
       const f = new Float32Array(N * 3); let x0 = box[0], y0 = box[1], x1 = x0 + box[2], y1 = y0 + box[3]; balls.forEach((b, i) => { const x = b.x * q, y = b.y * q, r = b.r * q, m = r + 34 * q; f.set([x, y, r], i * 3); if (r > 1) { x0 = Math.min(x0, x - m); y0 = Math.min(y0, y - m); x1 = Math.max(x1, x + m); y1 = Math.max(y1, y + m); } });
       gl.useProgram(P1); gl.bindVertexArray(quad); gl.enable(gl.SCISSOR_TEST); gl.scissor(Math.floor(x0), Math.floor(cv.height - y1), Math.ceil(x1 - x0), Math.ceil(y1 - y0)); gl.uniform2f(u1.r, cv.width, cv.height); gl.uniform1f(u1.q, q); gl.uniform3fv(u1.b, f); gl.uniform4fv(u1.box, box); gl.drawArrays(gl.TRIANGLES, 0, 3);
@@ -108,10 +117,10 @@ void main(){
     put(el, name) {
       eye.disconnect(); ro.disconnect(); clearInterval(tick); on = down = mine = wet = false; ghost = null; ready = 0; box = null; balls.forEach(b => b.r = b.vr = 0); host = el; h1 = name; if (!P1) return; el.prepend(cv); t0 = clk = 0; story = told ? 0 : 1; if (story) name.classList.add('wait'); size(); ro.observe(el);
       // the first visit writes the name; coming back, the dust just takes its place. The typeface gets half a second, then it starts anyway
-      const begin = () => { if (host !== el || t0) return; if (story) { size(); if (!spell()) story = 0; told = true; name.classList.replace('wait', story ? 'form' : 'now'); } t0 = last = performance.now(); eye.observe(cv); setTimeout(() => name.classList.add('lit'), 3000); }; if (story) { document.fonts.load(`500 90px Geist`).then(begin, begin); setTimeout(begin, 500); } else begin();
+      const begin = () => { if (host !== el || t0) return; if (story) { size(); if (!spell()) story = 0; told = true; name.classList.replace('wait', story ? 'form' : 'now'); } t0 = last = performance.now(); eye.observe(cv); setTimeout(() => name.classList.add('lit'), 4000); }; if (story) { document.fonts.load(`500 90px Geist`).then(begin, begin); setTimeout(begin, 500); } else begin();
       for (const t of ['pointerdown', 'pointermove', 'pointerup', 'pointercancel', 'pointerleave']) el.addEventListener(t, touch, { passive: true });
       // wait until the letters have arrived and the typeface is in, then show the trick once or twice
-      Promise.all([document.fonts.ready, new Promise(r => setTimeout(r, 3600))]).then(() => { if (host !== el) return; size(); ready = 1; setTimeout(() => { if (host === el) drift(); }, 350); let n = 0; tick = setInterval(() => { if (host !== el || ++n > 3) return clearInterval(tick); drift(); }, 13000); });
+      Promise.all([document.fonts.ready, new Promise(r => setTimeout(r, 5200))]).then(() => { if (host !== el) return; size(); ready = 1; setTimeout(() => { if (host === el) drift(); }, 350); let n = 0; tick = setInterval(() => { if (host !== el || ++n > 3) return clearInterval(tick); drift(); }, 13000); });
     },
     get ok() { return !!P1; }, get wet() { return wet; }, get telling() { return !!P1 && story === 1; },
   };
@@ -150,7 +159,7 @@ PAGE.home = {
     Liquid.put($('.hm-in', r), $('h1', r)); $$('.hm-h', r).forEach(e => seen.observe(e));
     // the cards' pictures are prepared once the opening has played, or as soon as someone starts to scroll, so the two never fight over the phone
     let up = false; const cards = () => { if (up || !r.isConnected) return; up = true; removeEventListener('scroll', cards); removeEventListener('touchstart', cards); Cards.put(S.projects.map(p => { const el = $('.hm-' + p.id, r); return { el, id: p.id, title: $('strong', el) }; })); };
-    if (Liquid.telling) { addEventListener('scroll', cards, { passive: true }); addEventListener('touchstart', cards, { passive: true }); setTimeout(cards, 3600); } else cards();
+    if (Liquid.telling) { addEventListener('scroll', cards, { passive: true }); addEventListener('touchstart', cards, { passive: true }); setTimeout(cards, 4200); } else cards();
     // the words light up line by line while they pass the middle of the screen
     const w = $$('.hm-say span', r); fx($('.hm-say', r), (p, y, f) => { const k = clamp((vh * .80 - y) / (f.h * .80)), n = RM ? w.length : Math.round(k * w.length); w.forEach((e, i) => e.classList.toggle('lit', i < n)); });
     // each project card waits at the top while the next one slides over it and pushes it back
