@@ -50,3 +50,13 @@
 .wx-card,.wx-side{border-radius:26px}.wx-side{background:var(--sheen),#141d33}.wx-back{background:var(--sheen),#38240f}.wx-side::after{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;box-shadow:var(--edge)}
 .wx-big{border-radius:99px;background:rgb(8 12 22/.7);box-shadow:var(--edge)}
 .wx-lane{border-radius:30px;background:var(--fill),rgb(12 19 36/.6);box-shadow:var(--edge)}.wx-tie span{background:rgb(7 11 20/.88);box-shadow:var(--edge),var(--drop)}
+
+/* the light behind the dust, painted once by the browser. Same colours as the PC scenes */
+.hm-devfolio,.wk-card[href="#devfolio"],[data-scene=devfolio]{--l0:#120812;--l1:#8a1f12;--l2:#4a1a8c}
+.hm-ecobit,.wk-card[href="#ecobit"],[data-scene=ecobit]{--l0:#06120f;--l1:#0b5a70;--l2:#17703a}
+.hm-emberhold,.wk-card[href="#emberhold"],[data-scene=emberhold]{--l0:#090c18;--l1:#7d340d;--l2:#17408a}
+.hm-titanic,.wk-card[href="#titanic"],[data-scene=titanic]{--l0:#07111d;--l1:#0f5f84;--l2:#1b3f9c}
+.hm-c.dust,.wk-card.dust{background:radial-gradient(95% 62% at 4% 22%,var(--l1),transparent),radial-gradient(100% 62% at 100% 66%,var(--l2),transparent),var(--l0)}
+/* a card at the side gets darker through a plain dark layer: see-through cards and clipped corners cost a phone an extra picture per frame */
+.wk-card.art{overflow:visible}.wk-card.art::after{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;will-change:opacity;background:#05080f;opacity:var(--dk,0)}
+[data-scene].dust{background:radial-gradient(70% 78% at 6% 18%,color-mix(in srgb,var(--l1) 85%,transparent),transparent),radial-gradient(70% 78% at 96% 18%,color-mix(in srgb,var(--l2) 85%,transparent),transparent)}

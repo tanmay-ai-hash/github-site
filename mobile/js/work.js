@@ -14,7 +14,7 @@ const wkTabs = (names, label) => `<div class="wk-tabs" role="group" aria-label="
 function wkDeck(deck, tabs, at = 0) {
   const it = [...deck.children], bt = $$('button', tabs), bar = $('i', tabs); let on = -1, due = false, W = 1, B = [];
   const draw = () => { due = false; const x = clamp(deck.scrollLeft / W, 0, it.length - 1), n = Math.round(x), a = Math.floor(x), k = x - a;
-    if (!RM) it.forEach((e, i) => { const d = clamp(i - x, -1, 1), s = e.firstElementChild; s.style.transform = `perspective(900px) translate3d(${d * -11}%,0,${Math.abs(d) * -130}px) rotateY(${d * -16}deg)`; s.style.opacity = 1 - Math.abs(d) * .45; $$('[data-drift]', s).forEach(q => q.style.transform = `translateX(${d * q.dataset.drift}px)`); });
+    if (!RM) it.forEach((e, i) => { const d = clamp(i - x, -1, 1), s = e.firstElementChild; s.style.transform = `perspective(900px) translate3d(${d * -11}%,0,${Math.abs(d) * -130}px) rotateY(${d * -16}deg)`; if (s.classList.contains('art')) s.style.setProperty('--dk', (Math.abs(d) * .5).toFixed(3)); else s.style.opacity = 1 - Math.abs(d) * .45; $$('[data-drift]', s).forEach(q => q.style.transform = `translateX(${d * q.dataset.drift}px)`); });
     const p = B[a], q = B[Math.min(a + 1, B.length - 1)]; bar.style.transform = `translateX(${lerp(p[0], q[0], k)}px) scaleX(${lerp(p[1], q[1], k) / 100})`;
     if (n !== on) { on = n; bt.forEach((b, i) => b.setAttribute('aria-pressed', i === n)); } };
   const size = () => { if (!deck.isConnected) return; W = it[1].offsetLeft - it[0].offsetLeft; B = bt.map(b => [b.offsetLeft, b.offsetWidth]); draw(); };
