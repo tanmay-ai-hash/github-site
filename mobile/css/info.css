@@ -69,7 +69,7 @@
 .nf-list .ic{position:absolute;right:4px;top:50%;margin-top:-11px;color:var(--hue);transition:transform .3s var(--out)}.nf-list a:active .ic{transform:translateX(5px)}
 
 /* 5 Recruiter view */
-.nf-top{padding-top:calc(96px + env(safe-area-inset-top))}
+.nf-top{padding-top:calc(48px + env(safe-area-inset-top))}
 .nf-rec h1{font-size:clamp(3rem,17.4vw,5.75rem);line-height:.94}.nf-rec .lead{margin:20px 0 26px}.nf-rec .two{gap:8px}.nf-rec .btn{padding-left:20px}
 .nf-rec .nf-facts{margin-top:32px}
 .nf-facts>div{display:flex;align-items:baseline;justify-content:space-between;gap:18px;padding:16px 0}.nf-facts>div+div{border-top:1px solid var(--line)}.nf-facts dt{flex:none;color:var(--dim)}.nf-facts dd{text-align:right;font-weight:500;line-height:1.3;letter-spacing:-.02em}.nf-facts>div:first-child dd{color:#9cc0ff}
@@ -84,3 +84,4 @@
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.nf-sheet,.nf-panel{background:#121a2c}}
 /* short phones: the whole first sheet and the picker fit above the tab bar */
 @media (max-height:700px){.nf-sheet{padding-top:24px;padding-bottom:8px}.nf-sheet .lead{margin:12px 0 18px}.nf-bt .btn{min-height:50px;padding-block:5px}.nf-ln{margin-top:4px}.nf-res{margin-top:12px}}
+.nf-rec .nf-two2{margin-top:12px}

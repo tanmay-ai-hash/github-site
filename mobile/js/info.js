@@ -68,6 +68,7 @@ const nfJobs = () => nfList(S.experience.map(x => { const t = S.timeline.find(t 
 PAGE.recruiter = { title: 'Recruiter view', html: () => `
   <section class="sec nf-top nf-rec"><h1 class="rise nf-b">${nfName()}</h1><p class="lead rise" style="--i:2">${esc(S.hero.short[0])}</p>
     <div class="two rise" style="--i:3">${btn('main', 'Email', 'data-contact', 'mail')}${btn('soft', 'Résumé', nfPdf + ' aria-label="Résumé, download PDF"', 'down')}</div>
-    <dl class="nf-facts rise" style="--i:4">${[['Looking for', P.status.replace(/^Open to /, '').replace(/^./, c => c.toUpperCase())], ['Graduating', '2028'], ['Works with', HMS[0][1].join(', ')]].map(([a, b]) => `<div><dt>${a}</dt><dd>${esc(b)}</dd></div>`).join('')}</dl></section>
+    <div class="two nf-two2 rise" style="--i:4">${btn('soft', 'LinkedIn', `href="${esc(C.linkedin)}" ${out}`, 'ext')}${btn('soft', 'GitHub', `href="${esc(C.github)}" ${out}`, 'ext')}</div>
+    <dl class="nf-facts rise" style="--i:5">${[['Looking for', P.status.replace(/^Open to /, '').replace(/^./, c => c.toUpperCase())], ['Graduating', '2028'], ['Works with', HMS[0][1].join(', ')]].map(([a, b]) => `<div><dt>${a}</dt><dd>${esc(b)}</dd></div>`).join('')}</dl></section>
   ${nfSec('Projects', `<ul class="nf-pr">${S.projects.map(p => `<li class="rise"><a class="glass" href="#${p.id}" style="--hue:${HUE[p.id]}"><span class="shot" data-shot="${p.id}">${img(p.gallery[0], { sizes: '44vw' })}</span><span class="nf-pt"><strong>${esc(p.name)}</strong><span>${esc(p.kind)}</span></span></a></li>`).join('')}</ul>`)}
   ${nfSec('Experience', nfJobs())}`, mount() {} };

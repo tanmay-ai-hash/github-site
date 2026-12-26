@@ -3,10 +3,11 @@
 // a .rail list fills as it is read; its items light up when the line reaches them
 function railOn(ul) { if (!ul) return; const f = ul.querySelector('.fill'), li = [...ul.querySelectorAll(':scope>li:not(.fill)')]; let tops = li.map(e => e.offsetTop); fx(ul, (p, y, r) => { const at = vh * .62 - y; f?.style.setProperty('--k', RM ? 1 : clamp(at / r.h).toFixed(4)); li.forEach((e, i) => e.classList.toggle('got', RM || tops[i] + 10 < at)); }, 200); FX.at(-1).size = () => tops = li.map(e => e.offsetTop); }
 
-/* 1 the liquid name. One WebGL2 canvas over the name draws a slow orbit of dust and, while a finger is down, glass drops that bend and magnify the letters.
+/* 1 the liquid name. One WebGL2 canvas over the first screen tells one small story: loose dust gathers into the name,
+   the name lights up, and the dust leaves it to circle as two comets, always outside the words. And, while a finger is down, glass drops that bend and magnify the letters.
    At rest the real text shows, so it is always sharp. The canvas takes over only while there are drops */
 const Liquid = (() => {
-  const cv = document.createElement('canvas'), gl = RM ? null : cv.getContext('webgl2', { alpha: true, premultipliedAlpha: true, antialias: false, depth: false }), N = 6, DUST = 1100;
+  const cv = document.createElement('canvas'), gl = RM ? null : cv.getContext('webgl2', { alpha: true, premultipliedAlpha: true, antialias: false, depth: false }), N = 6, DUST = 5600;
   const VQ = '#version 300 es\nlayout(location=0) in vec2 a;void main(){gl_Position=vec4(a,0.,1.);}';
   const FQ = `#version 300 es
 precision highp float;uniform vec2 r;uniform float q;uniform vec3 b[6];uniform vec4 box;uniform sampler2D tx;out vec4 o;      // b: drops x, y, radius. box: the name's picture x, y, w, h. All in canvas px from the top left
@@ -27,20 +28,29 @@ void main(){
  if(al<1.){float a0=T(p);o+=vec4(vec3(.97)*a0,a0)*(1.-al);}
 }`;
   const VD = `#version 300 es
-layout(location=0) in vec4 a;uniform vec2 r;uniform float q,t,go;uniform vec3 c,f;out float al;out vec3 col;                  // a: angle, spread, height, luck. c: middle and half width. f: the finger and its size
-void main(){float k=1.-pow(1.-clamp(go*1.3-a.w*.3,0.,1.),3.),an=a.x+t*(.055+.03*a.w)*(a.w>.86?-.4:1.),W=c.z*(1.0+a.y*.30)*mix(1.7,1.,k),z=sin(an);
- vec2 p=vec2(cos(an)*W,z*W*.98+a.z*16.);p=mat2(.955,-.296,.296,.955)*p;p+=c.xy+vec2(0.,sin(t*.4+a.w*30.)*3.);
- vec2 d=p-f.xy;float l=length(d);p+=d/max(l,1.)*f.z*exp(-l*l/(f.z*f.z*3.+1.))*1.1;
- vec2 n=p*q/r*2.-1.;gl_Position=vec4(n.x,-n.y,0.,1.);float s=fract(a.w*57.3);gl_PointSize=(1.2+s*s*s*2.6)*q*(1.+.28*z);
- float e=min(p.y,r.y/q-p.y);al=k*(.16+.62*s*s)*(.74+.26*z)*(.7+.3*sin(t*.8+a.w*80.))*smoothstep(0.,46.,e);col=mix(vec3(.42,.62,1.),vec3(.86,.92,1.),fract(a.w*13.7));}`;
-  const FD = '#version 300 es\nprecision mediump float;in float al;in vec3 col;out vec4 o;void main(){float a=al*smoothstep(.5,.12,length(gl_PointCoord-.5));o=vec4(col*a,a*.6);}';
-  let P1 = null, P2, u1, u2, quad, pts, tex, host = null, h1 = null, on = false, raf = 0, last = 0, drew = 0, t0 = 0, q = 2, dens = 1, slow = 0, W = 0, H = 0, mid = [0, 0], box = null, wet = false, down = false, mine = false, ghost = null, tick = null, fin = { x: 0, y: 0, v: 0 }, ready = 0;
+layout(location=0) in vec4 a;layout(location=1) in vec2 b;uniform vec2 r,c,R,m;uniform vec4 bx;uniform float q,t,g1,g2,name;uniform vec3 f;out float al;out vec3 col;
+// a: place on the ring, distance behind its comet's head 0 to 1, sideways, luck. b: its place in the name, from the name's middle m. c, R: middle and half size of the ring. bx: the words, kept clear. name: 1 = the dust writes the name first
+float S(float k){k=clamp(k,0.,1.);return k*k*(3.-2.*k);}
+void main(){
+ float d=a.y,l=fract(a.w*57.3),far=step(.91,a.w),an=a.x+t*.30+.05*sin(t*.5+a.w*6.3),w=(.03+.20*d)*a.z+.014*sin(an*3.+t*.7);if(far>.5)w=-.12+1.1*fract(a.w*91.);
+ vec2 ring=c+vec2(cos(an),sin(an))*R*(1.+w),loose=c+vec2(cos(a.w*251.),sin(a.w*251.))*R*(.5+1.3*sqrt(fract(a.w*13.1)));
+ float k1=S(g1*1.5-fract(a.w*7.3)*.5),k2=S(g2*1.75-(name*(.5+b.x/r.x*q)*.5+l*.25));                    // it gathers all at once and leaves from the first letter to the last
+ vec2 from=mix(loose,mix(loose,m+b,k1),name),way=ring-from,p=mix(from,ring,k2)+vec2(-way.y,way.x)*.22*sin(k2*3.14159);
+ vec2 u=p-f.xy;float n=length(u);p+=u/max(n,1.)*f.z*exp(-n*n/(f.z*f.z*3.+1.))*1.1;                       // the glass drop parts it
+ vec2 z=p*q/r*2.-1.;gl_Position=vec4(z.x,-z.y,0.,1.);float head=exp(-d*13.)*(1.-far)*k2;
+ gl_PointSize=(1.25+l*l*l*2.6+head*1.5*l)*q;
+ vec2 o=abs(p-bx.xy)-bx.zw;float clear=smoothstep(0.,26.,length(max(o,0.))),orbit=mix((.46+.62*exp(-d*2.6)+head*.3),.36,far)*(.72+.28*sin(t*.9+a.w*80.));
+ al=mix(mix(S(g1*2.5)*.55,.35+.6*k1,name),orbit*mix(1.,clear,smoothstep(.55,1.,k2)),k2)*(.45+.55*l)*smoothstep(0.,40.,min(p.y,r.y/q-p.y));al=min(al,1.);
+ col=mix(mix(vec3(.36,.56,1.),vec3(.80,.89,1.),l),vec3(1.),max(head,.55*name*k1*(1.-k2)));}`;
+  const FD = '#version 300 es\nprecision mediump float;in float al;in vec3 col;out vec4 o;void main(){float a=al*smoothstep(.5,.12,length(gl_PointCoord-.5));o=vec4(col*a,a*.45);}';
+  let P1 = null, P2, u1, u2, quad, pts, tex, host = null, h1 = null, on = false, raf = 0, last = 0, drew = 0, t0 = 0, q = 2, dens = 1, slow = 0, W = 0, H = 0, mid = [0, 0], orb = null, keepOff = [0, 0, 0, 0], told = false, story = 0, letter = null, box = null, wet = false, down = false, mine = false, ghost = null, tick = null, fin = { x: 0, y: 0, v: 0 }, ready = 0;
   const balls = Array.from({ length: N }, () => ({ x: 0, y: 0, vx: 0, vy: 0, r: 0, vr: 0 })), SIZE = [48, 31, 25, 19, 14, 10];
   function init() {
     const prog = (v, f) => { const p = gl.createProgram(); for (const [t, s] of [[gl.VERTEX_SHADER, v], [gl.FRAGMENT_SHADER, f]]) { const h = gl.createShader(t); gl.shaderSource(h, s); gl.compileShader(h); if (!gl.getShaderParameter(h, gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(h)); gl.attachShader(p, h); } gl.linkProgram(p); return p; }, loc = (p, a) => Object.fromEntries(a.map(n => [n, gl.getUniformLocation(p, n)]));
-    P2 = prog(VD, FD); u2 = loc(P2, ['r', 'q', 't', 'go', 'c', 'f']); u1 = null; const p1 = prog(VQ, FQ); u1 = loc(p1, ['r', 'q', 'b', 'box', 'tx']);
+    P2 = prog(VD, FD); u2 = loc(P2, ['r', 'q', 't', 'g1', 'g2', 'name', 'c', 'R', 'm', 'bx', 'f']); u1 = null; const p1 = prog(VQ, FQ); u1 = loc(p1, ['r', 'q', 'b', 'box', 'tx']);
     const arr = (d, n) => { const v = gl.createVertexArray(); gl.bindVertexArray(v); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, d, gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, n, gl.FLOAT, false, 0, 0); return v; };
-    quad = arr(new Float32Array([-1, -1, 3, -1, -1, 3]), 2); const R = Math.random, d = new Float32Array(DUST * 4); for (let i = 0; i < DUST; i++) d.set([R() * 6.2832, R() + R() + R() - 1.5, R() + R() - 1, R()], i * 4); pts = arr(d, 4);
+    quad = arr(new Float32Array([-1, -1, 3, -1, -1, 3]), 2); const R = Math.random, d = new Float32Array(DUST * 4); for (let i = 0; i < DUST; i++) { const back = R() ** 1.3; d.set([(R() < .56 ? -1.9 : .75) - back * 3.3, back, R() + R() + R() - 1.5, R()], i * 4); } pts = arr(d, 4);      // most grains fly close behind one of the two heads
+    letter = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, letter); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(DUST * 2), gl.DYNAMIC_DRAW); gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 2, gl.FLOAT, false, 0, 0);
     tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tex); for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
     gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); P1 = p1;
   }
@@ -48,7 +58,16 @@ void main(){float k=1.-pow(1.-clamp(go*1.3-a.w*.3,0.,1.),3.),an=a.x+t*(.055+.03*
   cv.setAttribute('aria-hidden', 'true'); cv.className = 'hm-liq';
   cv.addEventListener('webglcontextlost', e => { e.preventDefault(); P1 = null; dry(); }); cv.addEventListener('webglcontextrestored', () => { init(); size(); kick(); });
   const dry = () => { wet = false; h1?.classList.remove('wet'); };
-  function size() { if (!host || !P1) return; W = cv.clientWidth; H = cv.clientHeight; q = Math.min(devicePixelRatio || 1, 2) * dens; cv.width = Math.round(W * q); cv.height = Math.round(H * q); const b = cv.getBoundingClientRect(), a = h1.getBoundingClientRect(); mid = [a.left - b.left + a.width / 2, a.top - b.top + a.height * .53]; box = null; }
+  function size() { if (!host || !P1) return; W = cv.clientWidth; H = cv.clientHeight; q = Math.min(devicePixelRatio || 1, 2) * dens; cv.width = Math.round(W * q); cv.height = Math.round(H * q); const b = cv.getBoundingClientRect(), a = h1.getBoundingClientRect(); mid = [a.left - b.left + a.width / 2, a.top - b.top + a.height * .53]; box = null;
+    // the ring runs around the name, the line under it and the buttons
+    const z = host.querySelector('.hm-act').getBoundingClientRect(), y0 = a.top - b.top + a.height * .16, y1 = z.bottom - b.top, y = (y0 + y1) / 2, half = (y1 - y0) / 2; keepOff = [W / 2, y, a.width / 2 + 2, half + 6]; orb = [W / 2, y, Math.min(W * .55, 330), Math.max(half + 46, Math.min(half + 128, y - 74, H - 74 - y))]; }
+  // where the letters are, as one point per grain
+  function spell() {
+    const b = h1.getBoundingClientRect(), w = Math.ceil(b.width) + 20, h = Math.ceil(b.height) + 20, c = document.createElement('canvas'), k = c.getContext('2d', { willReadFrequently: true }), cs = getComputedStyle(h1), at = []; c.width = w; c.height = h; k.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`; k.fillStyle = '#fff';
+    for (const s of h1.children) { const l = s.getBoundingClientRect(), m = k.measureText(s.textContent); k.fillText(s.textContent, l.left - b.left + 10, l.top - b.top + 10 + (l.height - m.fontBoundingBoxAscent - m.fontBoundingBoxDescent) / 2 + m.fontBoundingBoxAscent); }
+    const px = k.getImageData(0, 0, w, h).data; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (px[(y * w + x) * 4 + 3] > 120) at.push([x - 10, y - 10]); if (!at.length) return false;
+    const o = new Float32Array(DUST * 2); for (let i = 0; i < DUST; i++) { const p = at[Math.random() * at.length | 0]; o[i * 2] = p[0] + Math.random() - b.width / 2; o[i * 2 + 1] = p[1] + Math.random() - b.height * .53; } gl.bindBuffer(gl.ARRAY_BUFFER, letter); gl.bufferSubData(gl.ARRAY_BUFFER, 0, o); return true;
+  }
   // the name's picture: every letter drawn exactly where the page drew it
   function letters() {
     const b = cv.getBoundingClientRect(), a = h1.getBoundingClientRect(), pad = 14, x = Math.floor((a.left - b.left - pad) * q), y = Math.floor((a.top - b.top - pad) * q), w = Math.ceil((a.width + pad * 2) * q), h = Math.ceil((a.height + pad * 2) * q), c = document.createElement('canvas'), k = c.getContext('2d'), cs = getComputedStyle(h1); c.width = w; c.height = h; k.setTransform(q, 0, 0, q, -x, -y); k.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`; k.fillStyle = '#fff'; k.textBaseline = 'alphabetic';
@@ -64,10 +83,10 @@ void main(){float k=1.-pow(1.-clamp(go*1.3-a.w*.3,0.,1.),3.),an=a.x+t*(.055+.03*
     });
   }
   function frame(now) {
-    raf = 0; if (!on || !P1 || !cv.isConnected) return; if (!wet && !down && (scrolling(now) || now - drew < 30)) { last = now; return kick(); } drew = now; const d = now - last, dt = Math.min(40, d); last = now; if (d > 26 && d < 200 && ++slow > 40 && dens > .6) { dens *= .7; slow = 0; size(); } move(now, dt);
+    raf = 0; if (!on || !P1 || !cv.isConnected) return; if (!wet && !down && now - drew < (scrolling(now) ? 30 : 12)) { last = now; return kick(); } drew = now; const d = now - last, dt = Math.min(40, d); last = now; if (d > 26 && d < 200 && ++slow > 40 && dens > .6) { dens *= .7; slow = 0; size(); } move(now, dt);
     const any = balls.some(b => b.r > .8); if (any && !box) letters(); if (any !== wet) { wet = any; h1.classList.toggle('wet', any); }                              // the switch happens in this same frame
     gl.disable(gl.SCISSOR_TEST); gl.viewport(0, 0, cv.width, cv.height); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
-    gl.useProgram(P2); gl.bindVertexArray(pts); gl.uniform2f(u2.r, cv.width, cv.height); gl.uniform1f(u2.q, q); gl.uniform1f(u2.t, (now - t0) / 1000 + 9); gl.uniform1f(u2.go, clamp((now - t0) / 2600)); gl.uniform3f(u2.c, mid[0], mid[1], Math.min(W * .5, 250)); gl.uniform3f(u2.f, balls[0].x, balls[0].y, balls[0].r); gl.drawArrays(gl.POINTS, 0, DUST);
+    gl.useProgram(P2); gl.bindVertexArray(pts); gl.uniform2f(u2.r, cv.width, cv.height); gl.uniform1f(u2.q, q); gl.uniform1f(u2.t, now / 1000 % 4000); const s = t0 ? (now - t0) / 1000 : 0; gl.uniform1f(u2.name, story); gl.uniform1f(u2.g1, clamp(s / .95)); gl.uniform1f(u2.g2, clamp((s - (story ? 1.15 : 0)) / 2)); gl.uniform2f(u2.m, mid[0], mid[1]); gl.uniform2f(u2.c, orb[0], orb[1]); gl.uniform2f(u2.R, orb[2], orb[3]); gl.uniform4fv(u2.bx, keepOff); gl.uniform3f(u2.f, balls[0].x, balls[0].y, balls[0].r); gl.drawArrays(gl.POINTS, 0, DUST);
     if (any) {
       const f = new Float32Array(N * 3); let x0 = box[0], y0 = box[1], x1 = x0 + box[2], y1 = y0 + box[3]; balls.forEach((b, i) => { const x = b.x * q, y = b.y * q, r = b.r * q, m = r + 34 * q; f.set([x, y, r], i * 3); if (r > 1) { x0 = Math.min(x0, x - m); y0 = Math.min(y0, y - m); x1 = Math.max(x1, x + m); y1 = Math.max(y1, y + m); } });
       gl.useProgram(P1); gl.bindVertexArray(quad); gl.enable(gl.SCISSOR_TEST); gl.scissor(Math.floor(x0), Math.floor(cv.height - y1), Math.ceil(x1 - x0), Math.ceil(y1 - y0)); gl.uniform2f(u1.r, cv.width, cv.height); gl.uniform1f(u1.q, q); gl.uniform3fv(u1.b, f); gl.uniform4fv(u1.box, box); gl.drawArrays(gl.TRIANGLES, 0, 3);
@@ -84,10 +103,12 @@ void main(){float k=1.-pow(1.-clamp(go*1.3-a.w*.3,0.,1.),3.),an=a.x+t*(.055+.03*
   const drift = () => { if (mine || !on || down || document.hidden || layer || scrolling(performance.now()) || scrollY > vh * .3) return; balls.forEach(b => { b.x = -60; b.y = mid[1]; b.vx = b.vy = 0; }); fin.x = -40; fin.y = mid[1]; ghost = performance.now(); down = true; };
   return {
     put(el, name) {
-      eye.disconnect(); ro.disconnect(); clearInterval(tick); on = down = mine = wet = false; ghost = null; ready = 0; box = null; balls.forEach(b => b.r = b.vr = 0); host = el; h1 = name; if (!P1) return; el.prepend(cv); t0 = performance.now(); size(); eye.observe(cv); ro.observe(el);
+      eye.disconnect(); ro.disconnect(); clearInterval(tick); on = down = mine = wet = false; ghost = null; ready = 0; box = null; balls.forEach(b => b.r = b.vr = 0); host = el; h1 = name; if (!P1) return; el.prepend(cv); t0 = 0; story = told ? 0 : 1; if (story) name.classList.add('wait'); size(); ro.observe(el);
+      // the first visit writes the name; coming back, the dust just takes its place. The typeface gets half a second, then it starts anyway
+      const begin = () => { if (host !== el || t0) return; if (story) { size(); if (!spell()) story = 0; told = true; name.classList.replace('wait', story ? 'form' : 'now'); } t0 = performance.now(); eye.observe(cv); }; if (story) { document.fonts.load(`500 90px Geist`).then(begin, begin); setTimeout(begin, 500); } else begin();
       for (const t of ['pointerdown', 'pointermove', 'pointerup', 'pointercancel', 'pointerleave']) el.addEventListener(t, touch, { passive: true });
       // wait until the letters have arrived and the typeface is in, then show the trick once or twice
-      Promise.all([document.fonts.ready, new Promise(r => setTimeout(r, 1500))]).then(() => { if (host !== el) return; size(); ready = 1; setTimeout(() => { if (host === el) drift(); }, 350); let n = 0; tick = setInterval(() => { if (host !== el || ++n > 3) return clearInterval(tick); drift(); }, 13000); });
+      Promise.all([document.fonts.ready, new Promise(r => setTimeout(r, 3600))]).then(() => { if (host !== el) return; size(); ready = 1; setTimeout(() => { if (host === el) drift(); }, 350); let n = 0; tick = setInterval(() => { if (host !== el || ++n > 3) return clearInterval(tick); drift(); }, 13000); });
     },
     get ok() { return !!P1; }, get wet() { return wet; },
   };

@@ -81,16 +81,16 @@ document.addEventListener('click', e => {
   const a = t.closest('a[href^="#"]'); if (!a || a.hasAttribute('download')) return; e.preventDefault(); if (a.id === 'skip') return app.focus(); if (a.closest('#menu')) return menuGo(a.hash); go(a.hash || '#top', $('[data-shot]', a) || a.closest('[data-card]')?.querySelector('[data-shot]') || null);
 });
 
-/* 5 bars: the name (or the way back) and the menu on top, which step aside while reading, and four buttons under the thumb */
-$('#bar').innerHTML = `<a class="b-l" href="#top"><span class="b-h">${esc(P.name)}</span><span class="b-b">${icon('back')}Projects</span></a><button type="button" class="b-m" aria-haspopup="dialog" data-menu>Menu</button>`;
+/* 5 bars: the menu bubble on top, with the way back beside it on project pages, which step aside while reading, and four buttons under the thumb */
+$('#bar').innerHTML = `<a class="b-l" href="#projects" aria-label="Back to projects">${icon('back')}Projects</a><button type="button" class="b-m" aria-haspopup="dialog" aria-label="Menu" data-menu><i aria-hidden="true"></i></button>`;
 // the menu: a full page over everything, with every main page
 const MENU = [['home', 'Home'], ['projects', 'Projects'], ['learning', 'Learning'], ['recruiter', 'Recruiter view'], ['contact', 'Contact']];
-function openMenu() { const el = $('#menu'), t = tabOf(view); el.innerHTML = `<button type="button" class="b-m" data-close>Close</button><nav aria-label="Pages">${MENU.map(([id, n], i) => `<a href="#${id === 'home' ? 'top' : id}" style="--i:${i}"${id === t ? ' aria-current="page"' : ''}><span>${n}</span></a>`).join('')}</nav>`;
+function openMenu() { const el = $('#menu'), t = tabOf(view); el.innerHTML = `<button type="button" class="b-m" aria-label="Close menu" data-close><i aria-hidden="true"></i></button><nav aria-label="Pages">${MENU.map(([id, n], i) => `<a href="#${id === 'home' ? 'top' : id}" style="--i:${i}"${id === t ? ' aria-current="page"' : ''}><span>${n}</span></a>`).join('')}</nav>`;
   el.onkeydown = e => { if (e.key !== 'Tab') return; const a = $$('a,button', el), i = a.indexOf(document.activeElement), j = i + (e.shiftKey ? -1 : 1); if (i < 0 || j < 0 || j >= a.length) { e.preventDefault(); a[e.shiftKey ? a.length - 1 : 0].focus(); } }; openLayer(el); }
 // a page picked in the menu takes the menu's own place in the history, so Back leads to where you were
 function menuGo(hash) { if (layer?.bye) return; if (hash === location.hash) return closeLayer(); keep(); key = String(Date.now()); shut(); history.replaceState({ key }, '', hash === '#top' ? location.pathname + location.search : hash); show('tab'); }
 $('#tabs').innerHTML = `<i class="t-p" aria-hidden="true"></i>${TABS.map(([id, t]) => `${id === 'recruiter' ? '<button type="button" data-contact><span>Contact</span></button>' : ''}<a href="#${id === 'home' ? 'top' : id}" data-tab="${id}"><span>${t}</span></a>`).join('')}`;
-function chrome(v) { const inside = !!proj(v), t = tabOf(v), i = TABS.findIndex(x => x[0] === t); $('#bar').classList.toggle('inside', inside); $('.b-l').setAttribute('href', inside ? '#projects' : '#top'); $('.b-l').setAttribute('aria-label', inside ? 'Back to projects' : P.name + ', home'); $('#bar').classList.remove('away'); $$('#tabs a').forEach(a => a.dataset.tab === t ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')); bead(); }
+function chrome(v) { const inside = !!proj(v), t = tabOf(v), i = TABS.findIndex(x => x[0] === t); $('#bar').classList.toggle('inside', inside); $('#bar').classList.remove('away'); $$('#tabs a').forEach(a => a.dataset.tab === t ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')); bead(); }
 // the highlight takes the place and the width of the current word
 function bead() { const a = $('#tabs [aria-current]'), b = $('.t-p'); b.style.opacity = a ? 1 : 0; if (!a) return; b.style.transform = `translateX(${a.offsetLeft}px)`; b.style.width = a.offsetWidth + 'px'; }
 new ResizeObserver(bead).observe($('#tabs')); document.fonts?.ready.then(bead);
