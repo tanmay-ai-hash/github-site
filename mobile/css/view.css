@@ -1,0 +1,24 @@
+/* view.css: the picture viewer. --vw-p goes from 0 to 1 while a picture is pulled down to close */
+#viewer{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;overscroll-behavior:contain;opacity:0;transition:opacity .28s;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#viewer.open{opacity:1}
+.vw-bg{position:absolute;inset:0;background:#04060a;opacity:calc(1 - var(--vw-p,0))}
+/* the strip runs on behind the buttons (--vw-f = their height), so a picture pulled down is not cut off there.
+   One picture per screen, one swipe per picture. The scrolling is the browser's; js takes the up and down moves */
+.vw-track{position:relative;flex:1;min-height:0;margin-bottom:calc(var(--vw-f,0px)*-1);padding-bottom:var(--vw-f,0px);display:flex;gap:16px;overflow:auto hidden;overscroll-behavior:contain;scroll-snap-type:x mandatory;scrollbar-width:none;touch-action:pan-x;outline:none;transform:scale(.95);transition:transform .42s var(--out)}.vw-track::-webkit-scrollbar{display:none}
+.open .vw-track{transform:none}.vw-track.vw-z{touch-action:none;cursor:grab}
+.vw-s{flex:none;width:100%;height:100%;display:grid;place-items:center;overflow-x:clip;scroll-snap-align:center;scroll-snap-stop:always}
+.vw-p{position:relative;flex:none;transition:transform .4s var(--out)}
+.vw-p img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0;transition:opacity .2s}.vw-p img.ok{opacity:1}
+/* caption and buttons, under the thumb */
+.vw-foot{position:relative;flex:none;background:#04060a;padding:12px max(12px,50% - 268px) calc(10px + env(safe-area-inset-bottom));opacity:calc(1 - var(--vw-p,0)*6)}
+.vw-ease .vw-bg,.vw-ease .vw-foot{transition:opacity .3s}
+.vw-cap{display:flex;align-items:baseline;justify-content:space-between;gap:16px;padding:0 8px;line-height:1.3;letter-spacing:-.02em}.vw-cap span{flex:none;color:var(--dim);font-variant-numeric:tabular-nums}
+.vw-bs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:12px}
+.vw-b{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-width:0;min-height:62px;padding:6px 2px;border-radius:16px;background:var(--card-2);font-size:min(.9375rem,5.200vw);font-weight:500;line-height:1.15;letter-spacing:-.02em;transition:transform .16s,background-color .2s,color .2s}
+.vw-b:active{transform:scale(.95)}.vw-b[aria-disabled=true]{background:var(--card);color:#7d899e;transform:none}.vw-b[aria-pressed=true]{background:#fff;color:#0a0f1c}
+/* a phone held sideways, or a big screen: the picture is large already, so no Turn */
+.vw-wide .vw-turn{display:none}.vw-wide .vw-bs{grid-template-columns:repeat(3,1fr)}
+@media (orientation:landscape) and (max-height:520px){.vw-foot{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:8px max(16px,env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}.vw-cap{min-height:0!important}.vw-bs{flex:none;margin:0}.vw-b{flex-direction:row;gap:8px;min-height:48px;padding:6px 16px}}
+
+/* glass */
+.vw-b{border-radius:22px;background:var(--fill),rgb(16 23 40/.8);box-shadow:var(--edge);transition:transform .45s var(--spring),background-color .25s,color .25s}.vw-b:active{transform:scale(1.04,.92)}.vw-b[aria-disabled=true]{box-shadow:none}

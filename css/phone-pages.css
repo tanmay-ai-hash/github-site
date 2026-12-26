@@ -1,0 +1,68 @@
+/* phone-pages.css: inner pages up to 760px, built for a thumb */
+.page{padding:clamp(108px,17svh,150px) var(--pad) 32px}
+.pg .page{padding-top:clamp(100px,14svh,132px)}
+.lead{margin-top:12px;line-height:1.42}
+.pgact{width:100%;margin-top:24px}.pgact .btn{width:100%}
+.pgsec{padding-top:var(--sec)}
+.bar{margin-bottom:20px}
+/* the tall film, whole, in the space above the thumb bar */
+.film.tall{display:block;margin:0 auto;width:min(100vw - 16px,(100svh - var(--foot) - 12px)*.5625);aspect-ratio:9/16;border-radius:var(--r-l);box-shadow:var(--sh-2)}
+.tall video{width:100%;height:100%;object-fit:contain;pointer-events:none}
+.fc{position:absolute;inset:auto 0 0;padding:72px 76px 24px 20px;background:linear-gradient(transparent,rgb(0 0 0/.78));font-size:16px;line-height:1.35;font-weight:500;text-wrap:balance}
+.film.tall i{right:14px;bottom:14px;width:48px;height:48px}
+/* concept and game in one frame */
+.flip+.flip{margin-top:52px}.flip h3{font-size:22px;line-height:1.25;letter-spacing:-.03em}
+.flip>p{margin:4px 0 16px;color:var(--dim)}
+.fr2{position:relative;aspect-ratio:var(--a);overflow:hidden;border-radius:var(--r-l);background:var(--surface);box-shadow:var(--sh-1)}
+.fr2 button{position:absolute;inset:0;transition:opacity .5s var(--e-out),filter .5s var(--e-out),transform .5s var(--e-out),visibility .5s}.fr2 img{width:100%;height:100%;object-fit:contain}
+.flip[data-on="0"] .fr2 :last-child:is(button),.flip[data-on="1"] .fr2 :first-child:is(button){opacity:0;filter:blur(12px);transform:scale(1.03);visibility:hidden;pointer-events:none}
+.flip .seg{display:grid;grid-template-columns:1fr 1fr;margin-top:12px}.flip .seg button{text-align:center}
+/* pictures to swipe, the next one peeking in */
+.srow{gap:12px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scroll-padding-inline:var(--pad);padding:2px var(--pad);scrollbar-width:none}
+.srow::-webkit-scrollbar{display:none}
+button.sh{flex:none;width:min(calc(52vw*var(--a)),calc(100vw - 2*var(--pad) - 24px));scroll-snap-align:start;transform:translateX(24px)}button.sh.in{transform:none}
+.cp{font-size:14px}
+.chips li{height:36px;padding:0 14px;font-size:15px}
+.cred{margin-top:20px;font-size:16px}
+.next{min-height:56svh;margin:var(--sec) 8px 32px;padding-inline:16px}
+/* project pages: the desktop sections, laid out for one thumb */
+.st{overflow-x:clip}.st section{padding-top:clamp(80px,13vh,104px)}.st .st-sum{padding-top:52px;gap:36px}
+.st h3{font-size:24px}.st-role{font-size:17px;margin-bottom:10px}.st-why{font-size:clamp(29px,8.2vw,44px);line-height:1.18}
+.st-gl{grid-template-columns:1fr 1fr!important;gap:26px 20px!important}.st-gl b{font-size:52px}
+.st-end p{font-size:16px}
+.st-map .bar{margin-bottom:28px}.st-mp .t{font-size:23px}.st-mp .s{font-size:16.5px}.st-mp .big{font-size:76px}.st-mp .lt{font-size:19px}
+/* DevFolio: three steps to swipe, then the four templates */
+.st .df-flow{width:100%}.df-flow ol{display:flex!important;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-inline:16px;padding:2px 16px;scrollbar-width:none}.df-flow ol::-webkit-scrollbar{display:none}
+.df-flow li{flex:none;width:calc(var(--a)*min(52vw,230px));min-width:min(52vw,230px);scroll-snap-align:start}.df-flow li>svg{height:min(69.3vw,306px);width:auto}.df-flow li:first-child{width:min(52vw,230px)}.df-flow li:not(:first-child){width:84vw;display:grid;align-content:space-between}.df-flow li:not(:first-child) .st-pic{align-self:center}.df-flow li:not(:first-child){grid-template-rows:min(69.3vw,306px) auto auto;align-content:start}
+.st-pic.sh{width:100%;transform:none}
+.df-tpl{gap:22px!important}.df-side h2{font-size:19px}.df-names{justify-content:space-between;gap:0 14px!important;margin-top:8px}.df-names button{font-size:clamp(25px,7.2vw,40px);min-height:48px;letter-spacing:-.045em}
+/* EcoBit */
+.ec-path{gap:72px!important}.ec-stop{gap:22px!important}.ec-txt{grid-template-columns:48px minmax(0,1fr);gap:16px}.ec-n{width:48px;height:48px;box-shadow:inset 0 0 0 2px rgb(255 255 255/.16)}.ec-n.on{box-shadow:inset 0 -4px 0 rgb(0 0 0/.18)}.ec-txt>div{padding-top:8px}
+/* Emberhold */
+.em-temp .h2{font-size:30px}.em-temp .em-deg{margin-top:22px;font-size:clamp(64px,20vw,110px)}.em-days i{width:2.5px}.em-mark{font-size:16px}.em-mark span:nth-child(2){display:none}.em-play{gap:30px 20px!important;margin-top:44px}.em-play b{font-size:60px}.st .em-play h3+p{font-size:16px}
+.st-emberhold .media{width:100%}
+/* Titanic */
+.st .ti-dots{padding-top:12px}.ti-top{display:grid;gap:16px}.ti-top .seg{display:grid;grid-template-columns:repeat(3,1fr)}.ti-top .seg button{padding:0;text-align:center}.ti-top [data-ti="3"]{display:none}.ti-field{margin-top:22px}.ti-labels p{font-size:16px}
+.ti-duel{gap:20px}.ti-duel>div+div{padding-left:20px}.ti-duel .st-big{font-size:clamp(46px,14vw,80px)}.ti-duel h3{font-size:20px}.ti-duel p{font-size:16px!important}
+.ti-see{top:8px!important}.ti-step{min-height:32vh}
+/* Projects: the open cards, one under another */
+.pxtop .page{padding:104px 16px 20px}.pxs{width:calc(100% - 16px)}.pxopen{padding:12px 12px 16px;gap:18px}.pxp img{border-radius:12px}.pxt{display:grid;grid-template-columns:1fr;gap:18px;padding:0 6px}.pxn strong{font-size:40px}.pxg{gap:22px}.pxg>span,.pxn>span{white-space:normal}.pxg b{font-size:28px}.pxt .btn{width:100%}.pxend a{font-size:28px}
+/* Learning */
+.ln-top .page{padding:108px 16px 20px}.ln-now{padding-top:32px}.ln-now h2{font-size:clamp(42px,12.6vw,68px)}.ln-sec{padding-top:84px}
+.ln-log{margin-top:4px}.ln-log>li{display:block;padding:26px 0}.ln-w{font-size:17px;line-height:1.4;margin-bottom:6px}.ln-log h3{font-size:25px}.ln-i{display:block;margin-top:18px}.ln-log ul li{font-size:17px}
+/* Résumé and Recruiter view */
+.jump{position:sticky;top:max(8px,env(safe-area-inset-top));z-index:18;display:flex;width:max-content;max-width:calc(100vw - 16px);margin-inline:auto;overflow-x:auto;scrollbar-width:none;box-shadow:var(--edge-s),var(--sh-2);background:#111827}.jump::-webkit-scrollbar{display:none}.jump button{flex:none;padding:0 13px}
+.rp{padding:88px var(--pad) 64px}
+.rp h1{font-size:clamp(38px,11.4vw,56px);line-height:1.1;letter-spacing:-.05em}
+.say{margin-top:8px;font-size:18px;line-height:1.42}
+.reach{display:grid;grid-template-columns:1fr 1fr;margin:20px 0 12px}.reach .btn{padding:0 12px}
+.rp section{padding-top:44px}.rp section>h2{font-size:26px;line-height:1.2;letter-spacing:-.035em;margin-bottom:14px}
+.rp section>.card+.card{margin-top:12px}
+.jump{margin:24px -8px 0}
+.en,.sg{display:block}.en>.num{color:var(--accent);line-height:1.4;margin-bottom:6px}
+.card .en h3{font-size:19px;line-height:1.3;letter-spacing:-.025em}.en .dim{margin-top:3px;font-size:15px;line-height:1.4}
+.en ul{margin-top:14px;display:grid;gap:10px}.en li{position:relative;padding-left:16px;font-size:16px;line-height:1.5;color:var(--fg-2)}
+.en li::before{content:'';position:absolute;left:0;top:.65em;width:5px;height:5px;border-radius:50%;background:#737373}
+.see{margin-top:8px}.see .lk{display:inline-flex;align-items:center;min-height:44px}
+.sg+.sg{margin-top:20px;padding-top:20px}.card .sg h3{font-size:16px;margin-bottom:12px}
+.pc{grid-template-columns:36vw minmax(0,1fr);gap:14px;padding:10px}.pc small{margin-top:5px}

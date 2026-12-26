@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script>
+  if (/iPhone|iPod|Android.*Mobile/i.test(navigator.userAgent)) {
+    location.replace("mobile/" + location.search + location.hash);
+  }
+</script>
+<meta charset="utf-8">
+<meta name="color-scheme" content="dark">
+<meta name="darkreader-lock">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tanmay Sahoo · Portfolio</title>
+<meta name="description" content="Tanmay Sahoo, CS student in Bengaluru building web apps, machine learning projects and 3D games.">
+<meta property="og:title" content="Tanmay Sahoo · Portfolio">
+<meta property="og:description" content="Projects, experience and résumé of a CS student open to internships and hackathons.">
+<meta name="theme-color" content="#070b14">
+<link rel="icon" href="assets/icon-ts.png?v=121" type="image/png" sizes="64x64">
+<link rel="apple-touch-icon" href="assets/icon-ts-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.min.js" media="(min-width:761px)" crossorigin>
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.core.js" media="(min-width:761px)" crossorigin>
+<link rel="stylesheet" href="css/ui.css?v=121">
+<link rel="stylesheet" href="css/shell.css?v=121">
+<link rel="stylesheet" href="css/home.css?v=121">
+<link rel="stylesheet" href="css/pages.css?v=121">
+<link rel="stylesheet" href="css/study.css?v=121">
+<link rel="stylesheet" href="css/learn.css?v=121">
+<link rel="stylesheet" href="css/glass.css?v=121">
+<link rel="stylesheet" href="css/phone-shell.css?v=121" media="screen and (max-width:760px)">
+<link rel="stylesheet" href="css/phone-home.css?v=121" media="screen and (max-width:760px)">
+<link rel="stylesheet" href="css/phone-pages.css?v=121" media="screen and (max-width:760px)">
+</head>
+<body>
+<a class="skip" href="#app" id="skip">Skip to content</a>
+<div id="glw" aria-hidden="true"><canvas id="gl"></canvas></div><i id="lvh" aria-hidden="true"></i>
+<header id="top"></header>
+<main id="app" tabindex="-1"></main>
+<footer id="foot"></footer>
+<nav id="bar2" aria-label="Quick actions"></nav>
+<div id="count" class="cap" aria-hidden="true"></div>
+<div id="cur" class="cap" aria-hidden="true"><span></span></div>
+
+<div id="lb" class="modal" hidden><div class="lbx" role="dialog" aria-modal="true" aria-label="Screenshot viewer">
+  <img alt="" data-step="1" data-cur="Next"><div class="lbar cap"><span id="lbt"></span><button type="button" class="cap" data-step="-1">Previous</button><span id="lbn"></span><button type="button" class="cap" data-step="1">Next</button><button type="button" class="cap" data-turn hidden></button><button type="button" class="cap" data-close>Close</button></div></div></div>
+<div id="menu" class="modal" hidden><div class="box" role="dialog" aria-modal="true" aria-label="Menu"></div></div>
+<div id="mailer" class="modal" hidden><div class="box" role="dialog" aria-modal="true" aria-labelledby="mt" data-scroll>
+  <h2 id="mt">Where do you write email?</h2><div id="mopts"></div><p id="mnote" role="status"></p><button type="button" class="x cap" data-close>Close</button></div></div>
+<div id="term" class="modal" hidden><div class="box" role="dialog" aria-modal="true" aria-label="Terminal" data-scroll>
+  <div id="out" aria-live="polite"></div><form id="tform" autocomplete="off"><label for="tin">$</label><input id="tin" spellcheck="false" autocapitalize="off"></form>
+  <button type="button" class="x cap" data-close>Close</button></div></div>
+
+<noscript><p style="padding:2em">This portfolio needs JavaScript. Please enable it and reload.</p></noscript>
+<script src="js/content.js?v=121"></script>
+<script src="js/gl.js?v=121"></script>
+<script src="js/core.js?v=121"></script>
+<script src="js/home.js?v=121"></script>
+<script src="js/study.js?v=121"></script>
+<script src="js/learn.js?v=121"></script>
+<script src="js/pages.js?v=121"></script>
+<script src="js/main.js?v=121"></script>
+<script src="js/lens.js?v=121"></script>
+<script src="js/scenes.js?v=121"></script>
+<script src="js/three-stage.js?v=121"></script>
+</body>
+</html>

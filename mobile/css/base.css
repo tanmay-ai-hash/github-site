@@ -1,0 +1,55 @@
+/* base.css: the phone site's look. Sizes are in rem, so the phone's own text size setting works. Nothing smaller than .9375rem (15px) */
+:root{
+  color-scheme:dark;
+  --bg:#070b14;--card:#121a2b;--card-2:#1a2438;--fg:#f6f8fc;--fg-2:#c9d1df;--dim:#a2aec2;--line:rgb(255 255 255/.12);--line-2:rgb(255 255 255/.22);--blue:#2f6bf0;--hue:#7aa9ff;
+  --font:'Geist',system-ui,-apple-system,sans-serif;--mono:'Geist Mono',ui-monospace,monospace;
+  --pad:20px;--gap:88px;--tabs:calc(78px + env(safe-area-inset-bottom));--r:28px;
+  --out:cubic-bezier(.16,1,.3,1);--spring:cubic-bezier(.34,1.4,.64,1);--swap:cubic-bezier(.65,0,.15,1);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:var(--bg);-webkit-text-size-adjust:100%;text-size-adjust:100%;scrollbar-width:none}html::-webkit-scrollbar{display:none}
+body{color:var(--fg);font:400 1.0625rem/1.55 var(--font);letter-spacing:-.008em;overflow-x:clip;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
+.locked body{overflow:hidden}
+a{color:inherit;text-decoration:none}button{font:inherit;letter-spacing:inherit;color:inherit;background:none;border:0;cursor:pointer;text-align:left}a,button,summary{touch-action:manipulation}
+img,video{display:block;max-width:100%}ul,ol{list-style:none}em{font-style:normal;color:var(--hue)}b,strong{font-weight:600}h1,h2,h3,h4{font-weight:500;text-wrap:balance}p{text-wrap:pretty}
+:focus-visible{outline:3px solid var(--hue);outline-offset:3px}#app:focus{outline:none}[hidden]{display:none!important}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#skip{position:fixed;left:12px;top:-80px;z-index:90;padding:12px 18px;border-radius:12px;background:#fff;color:#0a0f1c;font-weight:600}#skip:focus{top:12px}
+.ic{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+/* page frame. .sec = one section; .in-page side space comes from .sec, so full-width things use .bleed */
+#app{position:relative;z-index:1;overflow-x:clip;min-height:100svh;padding-bottom:calc(var(--tabs) + 28px)}
+.sec{padding:var(--gap) var(--pad) 0}.bleed{margin-inline:calc(var(--pad)*-1)}
+h1{font-size:clamp(min(3rem,15.500vw),15.500vw,5.25rem);line-height:.98;letter-spacing:-.058em}
+h2{overflow-wrap:anywhere;font-size:clamp(min(2rem,10vw),9vw,3rem);line-height:1.06;letter-spacing:-.048em}
+h3{font-size:1.5rem;line-height:1.2;letter-spacing:-.034em}
+.lead{font-size:1.25rem;line-height:1.45;letter-spacing:-.018em;color:var(--fg-2)}
+.sub{color:var(--dim)}.hue{color:var(--hue)}
+h2+.lead,h2+p{margin-top:12px}
+.lk{text-decoration:underline;text-decoration-color:var(--line-2);text-underline-offset:4px}
+.tag{flex:none;white-space:nowrap;display:inline-flex;align-items:center;min-height:30px;padding:3px 12px;border-radius:99px;font-size:.9375rem;font-weight:500;color:var(--hue);background:color-mix(in srgb,var(--hue) 16%,var(--bg))}
+.shot{position:relative;display:block;width:100%;border-radius:20px;overflow:hidden;background:var(--card);box-shadow:var(--drop)}.shot::after{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;box-shadow:var(--edge)}.shot img{width:100%;height:auto;object-fit:contain}
+.tap{transition:transform .16s}.tap:active{transform:scale(.97)}
+.stack{display:grid;gap:12px}.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+/* numbers, two by two */
+.nums{display:grid;grid-template-columns:1fr 1fr;gap:26px 20px}.nums b{display:block;font-size:clamp(2.75rem,13.500vw,4rem);line-height:1;letter-spacing:-.06em;font-variant-numeric:tabular-nums}.nums span{display:block;margin-top:6px;line-height:1.35;color:var(--fg-2)}
+/* sideways strips: one swipe, one item, the next one peeking in */
+.strip{display:flex;gap:14px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scroll-padding-inline:var(--pad);padding:4px var(--pad);margin-inline:calc(var(--pad)*-1);scrollbar-width:none}.strip::-webkit-scrollbar{display:none}.strip>*{flex:none;width:82vw;scroll-snap-align:start}
+/* rows that unfold */
+.fold details{border-bottom:1px solid var(--line)}.fold summary{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:68px;padding:14px 0;font-size:1.25rem;line-height:1.25;letter-spacing:-.025em;font-weight:600;list-style:none;cursor:pointer}.fold summary::-webkit-details-marker{display:none}.fold .ic{color:var(--hue);transition:transform .4s var(--spring)}.fold [open] .ic{transform:rotate(45deg)}.fold details>*:not(summary){padding:0 36px 22px 0;color:var(--fg-2)}
+.fold{interpolate-size:allow-keywords}.fold details::details-content{height:0;opacity:0;overflow:clip;transition:height .36s var(--out),opacity .3s,content-visibility .36s allow-discrete}.fold details[open]::details-content{height:auto;opacity:1}
+/* rail: a line that fills as you read down it. js: rail(el) in home.js */
+.rail{position:relative;padding-left:32px}.rail::before,.rail>.fill{content:'';position:absolute;left:5px;top:12px;bottom:12px;width:3px;border-radius:3px;background:var(--line)}.rail>.fill{background:var(--hue);transform-origin:50% 0;transform:scaleY(var(--k,0))}
+.rail>li,.rail>div{position:relative;padding-bottom:44px}.rail>:last-child{padding-bottom:0}.rail>li::before{content:'';position:absolute;left:-32px;top:9px;width:13px;height:13px;border-radius:50%;background:var(--bg);box-shadow:inset 0 0 0 3px #4a5670;transition:background-color .4s,box-shadow .4s,transform .5s var(--spring);z-index:1}.rail>li.got::before{background:var(--hue);box-shadow:0 0 0 5px color-mix(in srgb,var(--hue) 24%,transparent);transform:scale(1.1)}
+/* entrance */
+@media (prefers-reduced-motion:no-preference){.rise{opacity:0;transform:translateY(26px);transition:opacity .7s var(--out),transform .8s var(--out);transition-delay:calc(var(--i,0)*70ms)}.rise.in{opacity:1;transform:none}}
+/* page changes: a tapped picture grows into the next page, tabs cross-fade */
+#tabs{view-transition-name:tabs}#bar{view-transition-name:bar}
+::view-transition-group(*){animation-duration:.46s;animation-timing-function:var(--swap)}::view-transition-group(shot){z-index:5}::view-transition-group(tabs),::view-transition-group(bar){z-index:9}
+::view-transition-old(shot),::view-transition-new(shot){height:100%;object-fit:cover;border-radius:16px}
+::view-transition-old(root){animation:vo .2s both}::view-transition-new(root){animation:vn .42s .06s var(--out) both}
+@keyframes vo{to{opacity:0}}@keyframes vn{from{opacity:0;transform:translateY(18px)}}
+[data-go=back]::view-transition-new(root){animation-name:vb}@keyframes vb{from{opacity:0;transform:scale(.97)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after,::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important;transition:none!important}}
+/* small phones, and the site opened on something wide */
+@media (max-width:340px){:root{--pad:16px}}
+@media (min-width:620px){#app>.page,#bar{max-width:560px;margin-inline:auto}.strip>*{width:440px}}
