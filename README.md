@@ -1,27 +1,46 @@
 # Tanmay Sahoo: portfolio
 
-My portfolio: two web apps, a 3D game and a machine learning project.
+My personal portfolio: two web apps, a 3D game and a machine learning project.
 
-**Live site: [tanmaysahoo.netlify.app](https://tanmaysahoo.netlify.app)**
+**Live site: [tanmaysahoo.me](https://tanmaysahoo.me)**
 
-Plain HTML, CSS and JavaScript, with no framework and no build step. The desktop site draws its particle scenes with [three.js](https://threejs.org).
+![The Emberhold city at dusk](assets/emberhold/city-dusk.webp)
 
-## Two versions
+## Projects on the site
 
-| Folder | Who sees it |
-|---|---|
-| `index.html`, `css/`, `js/` | Computers and tablets |
-| `mobile/` | Phones, sent there by a small script at the top of `index.html` |
+| Project | What it is | Built with |
+|---|---|---|
+| [DevFolio](https://github.com/tanmay-ai-hash/devfolio) | Turns a PDF résumé into a portfolio website | Python, FastAPI, SQLite |
+| [EcoBit](https://github.com/tanmay-ai-hash/EcoBit) | Gamified environmental learning | Python, Flask, SQLite |
+| [Emberhold](https://github.com/tanmay-ai-hash/emberhold) | 3D frozen-city survival game prototype | Claude Code, Godot, Blender |
+| Titanic | Survival prediction with logistic regression | Plain JavaScript |
 
-Both share the words in `js/content.js` and the pictures in `assets/`, so one edit updates both.
+## Features
+
+- Separate layouts for computers and phones
+- Particle scenes drawn with [three.js](https://threejs.org)
+- A short Recruiter view with skills, résumé and contact links
+- All text in one file, `js/content.js`
+- No framework and no build step
 
 ## Run it
 
 ```
+git clone https://github.com/tanmay-ai-hash/portfolio-site.git
+cd portfolio-site
 python -m http.server 8000
 ```
 
-Then open http://localhost:8000. All paths are relative, so it also works from a subfolder or on GitHub Pages.
+Then open http://localhost:8000.
+
+## Structure
+
+| Path | Contents |
+|---|---|
+| `index.html`, `css/`, `js/` | Site for computers and tablets |
+| `mobile/` | Site for phones, reached by a small script at the top of `index.html` |
+| `js/content.js` | Words and links, shared by both |
+| `assets/` | Screenshots, film and résumé, shared by both |
 
 ## Editing
 
@@ -32,4 +51,4 @@ Then open http://localhost:8000. All paths are relative, so it also works from a
 
 ## Licence
 
-MIT, see `LICENSE`. Some interface details are adapted from [Spell UI](https://spell.sh).
+MIT, see [LICENSE](LICENSE). Some interface details are adapted from [Spell UI](https://spell.sh).
