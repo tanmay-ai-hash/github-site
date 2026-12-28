@@ -1,7 +1,7 @@
 /* main.js: header and menus, smooth scroll, canvas, pointer, frame loop, router, dialogs, start */
 'use strict';
 $('#top').innerHTML = `<div class="shbar"><a class="logo" href="#top" aria-label="Home">TS</a><nav aria-label="Main"><i class="shpill" aria-hidden="true"></i>
-  <a href="#projects">Projects</a><a href="#learning">Learning</a><a href="#resume">Résumé</a><a href="#contact">Contact</a><a class="rv btn btn-d" href="#recruiter">${btRoll('Recruiter view')}<span class="bf" aria-hidden="true"></span></a></nav><button type="button" class="mb" data-menu aria-haspopup="dialog">Menu</button></div>`;
+  <a href="#projects">Projects</a><a href="#learning">Learning</a><a href="#resume">Résumé</a><a href="#contact">Contact</a><a class="rv btn btn-d" href="#recruiter">${btRoll('Recruiter view')}${btFill('Recruiter view')}</a></nav><button type="button" class="mb" data-menu aria-haspopup="dialog">Menu</button></div>`;
 // phone: four actions within reach of a thumb, and a full-screen menu
 $('#bar2').innerHTML = `<a href="#projects">Projects</a><a href="#resume">Résumé</a><button type="button" data-mail>Email</button><a class="rv btn btn-d" href="#recruiter">Recruiter view</a>`;
 $('#menu .box').innerHTML = `<button type="button" class="x" data-close>Close</button><div class="big">${[['top', 'Home'], ['recruiter', 'Recruiters'], ['projects', 'Projects'], ['learning', 'Learning'], ['resume', 'Résumé'], ['contact', 'Contact']].map(([h, t], i) => `<a href="#${h}" style="--i:${i}">${t}</a>`).join('')}</div>

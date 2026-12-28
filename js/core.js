@@ -32,9 +32,12 @@ const ICONS={arrow:'<path d="M5 12h14M12 5l7 7-7 7"/>',ext:'<path d="M7 17 17 7M
 const icon=n=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n]}</svg>`;
 // kind p|d|f. attrs with href= gives a link, otherwise a button. text is already-escaped HTML
 // a button: letters that roll, a badge whose colour floods the button, two icons that chase each other
-const btRoll=t=>/[<&]/.test(t)?`<span>${t}</span>`:`<span class="vh">${t}</span><span class="bl" aria-hidden="true">${[...t].map((x,i)=>{const y=x===' '?'\u00a0':x;return `<i style="--n:${i}" data-c="${y}">${y}</i>`;}).join('')}</span>`;
-const btBadge=ic=>`<span class="bd${ic?' b-'+ic:''}" aria-hidden="true">${ic?icon(ic)+icon(ic):''}</span><span class="bf" aria-hidden="true"></span>`;
-const btn=(kind,text,attrs='',ic='')=>{const t=/\bhref=/.test(attrs)?'a':'button';return `<${t} class="btn btn-${kind}${ic?' has':''}"${t==='button'?' type="button"':''} ${attrs}>${btRoll(text)}${/</.test(text)?'':btBadge(ic)}</${t}>`;};
+const btLetters=t=>`<span class="bl" aria-hidden="true">${[...t].map((x,i)=>{const y=x===' '?'\u00a0':x;return `<i style="--n:${i}" data-c="${y}">${y}</i>`;}).join('')}</span>`;
+const btRoll=t=>/[<&]/.test(t)?`<span>${t}</span>`:`<span class="vh">${t}</span>`+btLetters(t);
+// the fill lies on top and carries the same letters in its own text colour, so at every moment the words contrast with what is behind them
+const btFill=t=>`<span class="bf" aria-hidden="true">${/[<&]/.test(t)?`<span>${t}</span>`:btLetters(t)}</span>`;
+const btBadge=(ic,t)=>`<span class="bd${ic?' b-'+ic:''}" aria-hidden="true">${ic?icon(ic)+icon(ic):''}</span>${btFill(t)}`;
+const btn=(kind,text,attrs='',ic='')=>{const t=/\bhref=/.test(attrs)?'a':'button';return `<${t} class="btn btn-${kind}${ic?' has':''}"${t==='button'?' type="button"':''} ${attrs}>${btRoll(text)}${/</.test(text)?'':btBadge(ic,text)}</${t}>`;};
 const badge=(t,c='')=>`<span class="badge ${c}">${esc(t)}</span>`;
 const chips=a=>`<ul class="chips">${a.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`;
 const bar=(t,x='')=>`<div class="bar"><h2>${t}</h2>${x&&`<span class="cap">${x}</span>`}</div>`;

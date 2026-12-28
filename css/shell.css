@@ -40,7 +40,7 @@ html:not(.gl) [data-sky=ember][data-card]{background:radial-gradient(45% 60% at 
 /* every page but the landing page: one line of its own, and two buttons */
 .ftc{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:20px 40px;padding-bottom:40px}
 .ftc p{font-size:clamp(22px,2vw,28px);line-height:1.25;letter-spacing:-.035em;font-weight:500;color:var(--fg)}
-.ftc div{display:flex;gap:10px}.ftc .btn{--fl:var(--accent)}.ftc .btn:not(:hover):not(:focus-visible){color:var(--fg)}.at-home .ftc{display:none}
+.ftc div{display:flex;gap:10px}.ftc .btn{--fl:var(--accent)}.ftc .btn{color:var(--fg)}.at-home .ftc{display:none}
 .end{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px 40px;padding:28px 0 32px;border-top:1px solid var(--line);font-size:16px;line-height:1.4}
 .end nav{display:flex;flex-wrap:wrap;gap:8px 28px}.end a,.end button{padding:4px 0;color:var(--fg-2);transition:color var(--d-fast)}.end :is(a,button):hover,.end [aria-current]{color:var(--fg)}
 .end .shpill{display:none}
@@ -90,7 +90,7 @@ html:not(.gl) [data-sky=ember][data-card]{background:radial-gradient(45% 60% at 
 .lbx img{width:min(100%,(100vh - 112px)*var(--a));height:auto;cursor:pointer;border-radius:var(--r-m);box-shadow:var(--sh-2)}
 .lbar{width:100%;display:flex;gap:8px;align-items:center;padding:20px 0;font-size:var(--t-ui)}
 #lbt{margin-right:auto;font-weight:500;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#lbn{color:var(--dim);font-size:var(--t-cap);margin-right:12px}
-.lbar .btn>span{display:flex;align-items:center;gap:10px}.lbar .kbd{margin-right:-6px}
+.lbar .btn{color:var(--fg)}.lbar .btn>span{display:flex;align-items:center;gap:10px}.lbar .kbd{margin-right:-6px}
 /* pages without the canvas get the same night air, standing still */
 .plain::before,html:not(.gl) body::before{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;background:radial-gradient(60% 70% at 4% 18%,rgb(28 72 160/.34),transparent),radial-gradient(50% 65% at 100% 62%,rgb(24 62 140/.30),transparent),radial-gradient(60% 50% at 30% 108%,rgb(22 56 128/.26),transparent)}
 @media print{.plain::before{display:none!important}}

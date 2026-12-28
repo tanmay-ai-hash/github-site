@@ -52,21 +52,23 @@ b,strong{font-weight:500} h1,h2,h3{font-weight:500}
 .card h3{font-size:var(--t-h3);line-height:1.3;letter-spacing:-.02em}
 [data-card]{border-radius:var(--r-xl);box-shadow:var(--sh-1);overflow:hidden}
 .shotf{display:block;border-radius:var(--r-m);overflow:hidden;box-shadow:var(--sh-1);background:var(--surface)}
-/* buttons: a pill with a round badge. On hover the badge's colour floods the pill, the letters roll and the arrow chases itself round */
-.btn{--fl:#fff;--flt:#0b1220;--bdb:rgb(255 255 255/.16);--bdi:#fff;position:relative;display:inline-flex;align-items:center;justify-content:center;gap:10px;height:44px;padding:0 20px;border-radius:var(--r-full);font-size:15px;font-weight:500;line-height:1;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;isolation:isolate;box-shadow:var(--glass-edge);transition:color .35s var(--e-out),transform .35s var(--e-spring),box-shadow .35s var(--e-out)}
+/* buttons: a pill with a round badge. On hover the badge's colour floods the pill, the letters roll and the arrow chases itself round.
+   The fill lies over the label and has its own copy of it, laid out the same way, so the words can always be read */
+.btn{--fl:#fff;--flt:#0b1220;--bdb:rgb(255 255 255/.16);--bdi:#fff;position:relative;display:inline-flex;align-items:center;justify-content:center;gap:10px;height:44px;padding:0 20px;border-radius:var(--r-full);font-size:15px;font-weight:500;line-height:1;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;isolation:isolate;box-shadow:var(--glass-edge);transition:background-color .44s,transform .44s var(--e-spring),box-shadow .44s var(--e-out)}
 .btn.has{padding:0 7px 0 20px;gap:14px}
-.btn:active{transform:scale(.97);transition-duration:.35s,.09s,.35s}
+.btn:active{transform:scale(.97);transition-duration:.44s,.09s,.44s}
 /* rim light, brighter as the pointer comes near */
-.btn::before{content:'';position:absolute;inset:0;z-index:1;padding:1.25px;border-radius:inherit;pointer-events:none;opacity:var(--near,0);background:radial-gradient(110px circle at var(--gx,50%) var(--gy,50%),rgb(255 255 255/.95),rgb(255 255 255/.12) 60%,transparent);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+.btn::before{content:'';position:absolute;inset:0;z-index:3;padding:1.25px;border-radius:inherit;pointer-events:none;opacity:var(--near,0);background:radial-gradient(110px circle at var(--gx,50%) var(--gy,50%),rgb(255 255 255/.95),rgb(255 255 255/.12) 60%,transparent);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
 .bl{display:inline-flex;height:1.4em;line-height:1.4;overflow:hidden}
-.bl i{position:relative;font-style:normal;transition:transform .5s cubic-bezier(.65,0,.12,1);transition-delay:calc(var(--n)*13ms)}
+.bl i{position:relative;font-style:normal;transition:transform .625s cubic-bezier(.65,0,.12,1);transition-delay:calc(var(--n)*16ms)}
 .bl i::after{content:attr(data-c);position:absolute;left:0;top:100%}
-.bd{position:relative;flex:none;width:6px;height:6px;border-radius:50%;background:currentColor;opacity:.7;transition:background-color .35s var(--e-out),color .35s var(--e-out),transform .45s var(--e-spring),opacity .3s}
+.bd{position:relative;z-index:2;flex:none;width:6px;height:6px;border-radius:50%;background:currentColor;opacity:.7;transition:background-color .44s var(--e-out),color .44s var(--e-out),transform .56s var(--e-spring),opacity .375s}
 .has .bd{width:30px;height:30px;overflow:hidden;opacity:1;background:var(--bdb);color:var(--bdi)}
-.bd .ic{position:absolute;left:7px;top:7px;transition:transform .5s cubic-bezier(.65,0,.12,1)}
+.bd .ic{position:absolute;left:7px;top:7px;transition:transform .625s cubic-bezier(.65,0,.12,1)}
 .bd{--ax:26px;--ay:0px}.b-ext{--ay:-26px}.b-down{--ax:0px;--ay:26px}
 .bd .ic+.ic{transform:translate(calc(var(--ax)*-1),calc(var(--ay)*-1))}
-.bf{position:absolute;inset:0;z-index:-1;background:var(--fl);clip-path:circle(0 at var(--gx,50%) 50%);transition:clip-path .6s cubic-bezier(.3,.7,.1,1)}
+.bf{position:absolute;inset:0;z-index:1;display:flex;align-items:center;justify-content:center;gap:inherit;padding:inherit;color:var(--flt);background:var(--fl);clip-path:circle(0 at var(--gx,50%) 50%);transition:clip-path .75s cubic-bezier(.3,.7,.1,1)}
+.bf::after{content:'';flex:none;width:6px}.has .bf::after{width:30px}.rv .bf::after{content:none}   /* room for the badge */
 .has .bf{clip-path:circle(0 at calc(100% - 22px) 50%)}
 .btn-p{color:#fff;background:linear-gradient(#3b76f6,#2257dc);--bdb:#fff;--bdi:#1d4ed8;box-shadow:var(--glass-edge),0 10px 30px -12px rgb(59 118 246/.75)}
 .btn-d{color:#0f1626;background:var(--glass-d);--fl:#2563eb;--flt:#fff;--bdb:#0f1626;--bdi:#fff}
@@ -75,17 +77,17 @@ b,strong{font-weight:500} h1,h2,h3{font-weight:500}
 .hbtn .btn,.pgact .btn{-webkit-backdrop-filter:blur(14px) saturate(1.5);backdrop-filter:blur(14px) saturate(1.5)}
 @media (min-width:761px){.panel .btn{-webkit-backdrop-filter:blur(14px) saturate(1.5);backdrop-filter:blur(14px) saturate(1.5)}}
 @media (hover:hover){
-  .btn:hover,.panel:hover .btn-f,.pxc:hover .btn-f,.next:hover .btn-f{color:var(--flt)}
+  .btn:not(:has(.bf)):hover{background-color:rgb(255 255 255/.16)}   /* a button without a fill only gets lighter */
   .btn:hover .bf{clip-path:circle(150% at var(--gx,50%) 50%)}
   .btn.has:hover .bf,.panel:hover .btn-f.has .bf,.pxc:hover .btn-f.has .bf,.next:hover .btn-f.has .bf{clip-path:circle(150% at calc(100% - 22px) 50%)}
   .btn:hover .bl i,.panel:hover .btn-f .bl i,.pxc:hover .btn-f .bl i,.next:hover .btn-f .bl i{transform:translateY(-100%)}
-  .btn:hover .bd:empty{transform:scale(1.6);opacity:1}
+  .btn:hover .bd:empty{transform:scale(1.6);opacity:1;color:var(--flt)}
   .btn.has:hover .bd,.panel:hover .btn-f.has .bd,.pxc:hover .btn-f.has .bd,.next:hover .btn-f.has .bd{background:var(--flt);color:var(--fl)}
   .btn:hover .ic,.panel:hover .btn .ic,.pxc:hover .btn .ic,.next:hover .btn .ic{transform:translate(var(--ax),var(--ay))}
   .btn:hover .ic+.ic,.panel:hover .btn .ic+.ic,.pxc:hover .btn .ic+.ic,.next:hover .btn .ic+.ic{transform:none}
 }
 /* the same for keyboard and for a finger pressing */
-.btn:focus-visible,.btn:active,.panel:focus-visible .btn{color:var(--flt)}
+:is(.btn:focus-visible,.btn:active) .bd:empty{color:var(--flt)}
 .btn:focus-visible .bf,.btn:active .bf,.panel:focus-visible .btn .bf{clip-path:circle(150% at 50% 50%)}
 .btn.has:focus-visible .bf,.btn.has:active .bf,.panel:focus-visible .btn.has .bf{clip-path:circle(150% at calc(100% - 22px) 50%)}
 .btn.has:focus-visible .bd,.btn.has:active .bd,.panel:focus-visible .btn .bd{background:var(--flt);color:var(--fl)}
@@ -120,7 +122,7 @@ b,strong{font-weight:500} h1,h2,h3{font-weight:500}
 @media screen and (max-width:760px){
   :root{--pad:16px;--sec:clamp(72px,12vh,112px);--t-display:clamp(76px,25vw,150px);--t-title:clamp(52px,17.5vw,110px);--t-h2:30px;--t-lead:19px;--foot:calc(84px + env(safe-area-inset-bottom))}
   button,a{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
-  .btn{height:48px}.has .bd{width:34px;height:34px}.bd .ic{left:9px;top:9px}.seg button{height:44px;font-size:15px}
+  .btn{height:48px}.has .bd,.has .bf::after{width:34px}.has .bd{height:34px}.bd .ic{left:9px;top:9px}.seg button{height:44px;font-size:15px}
   .card{padding:20px}.badge{height:26px}
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}.rise,.sh{opacity:1;transform:none;filter:none}}

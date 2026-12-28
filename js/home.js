@@ -4,7 +4,7 @@
 const T = S.timeline, TK = 8;   // ruler ticks per chapter
 
 const hmPairs = m => m.map(([k, v]) => `<span><b>${esc(k)}</b>${PHONE ? esc(v) : `<span class="vh">${esc(v)}</span><span class="rl" aria-hidden="true"><i data-c="${esc(v)}">${esc(v)}</i></span>`}</span>`).join('');   // on PC the facts roll in
-const hmPill = (t, ic) => `<span class="btn btn-f has">${btRoll(esc(t))}${btBadge(ic)}</span>`;   // looks like a button; the whole card is the link
+const hmPill = (t, ic) => `<span class="btn btn-f has">${btRoll(esc(t))}${btBadge(ic,esc(t))}</span>`;   // looks like a button; the whole card is the link
 const hmTile = p => ([s, c, a = 1.778], i) => PHONE
   ? `<span class="tile" data-a="${a}"><img class="lg" src="${small(s)}" srcset="${small(s)} 800w, ${s} 1600w" sizes="100vw" alt="" decoding="async" loading="lazy" draggable="false"></span><span class="nm"><b class="num">${i + 1}</b>${esc(c)}</span>`
   : `<span class="tile" data-a="${a}"><img class="sm" src="${small(s)}" alt="" decoding="async" draggable="false"><img class="lg" data-src="${p.hi && devicePixelRatio > 1.5 ? large(s) : s}" alt="" draggable="false"></span><span class="nm"><b class="num">${i + 1}</b>${esc(c)}</span>`;
