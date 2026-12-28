@@ -8,6 +8,7 @@
 .leaving #app,.leaving #foot{opacity:0}
 #app:empty~#foot{display:none}   /* nothing shows until the page itself is ready */
 .gl #gl{display:block}
+#gl{transition:opacity .5s}.boot #gl{opacity:0}.boot body::before{display:none}   /* until the first picture is drawn: plain night, so nothing flickers */
 .plain #gl{display:none}
 /* the canvas draws this text; the real text stays for selection and screen readers */
 .gl body:not(.plain) [data-t],.gl body:not(.plain) [data-t] em{color:transparent}

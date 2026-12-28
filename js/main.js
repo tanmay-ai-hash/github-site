@@ -284,6 +284,6 @@ addEventListener('keydown', e => {
   const cap = new Promise(r => setTimeout(r, 2500));
   await Promise.race([load, cap]);
   lastW = root.clientWidth; await route(); texts.forEach(t => t.p = RM ? 1 : 0);
-  cnt.classList.add('off'); ready = true; measure(); if (RM) still();
+  cnt.classList.add('off'); ready = true; measure(); if (RM) still(); requestAnimationFrame(() => requestAnimationFrame(() => root.classList.remove('boot')));
   document.fonts.ready.then(relayout);
 })();
